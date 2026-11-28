@@ -1,0 +1,181 @@
+name: Production release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Optional SemVer override (X.Y.Z). Run on main.'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-release-main
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      build_number: ${{ steps.version.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Validate release commit and calculate version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_BEFORE: ${{ github.event.before }}
+          RELEASE_OVERRIDE: ${{ inputs.version }}
+        run: |
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$tip" != "$GITHUB_SHA" ]]; then
+            echo '::notice::A newer main commit will handle release calculation.'
+            exit 0
+          fi
+          node scripts/release-plan.mjs
+
+  checks:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  android:
+    needs: [checks, plan]
+    if: needs.plan.outputs.version != ''
+    uses: ./.github/workflows/android-build.yml
+    with:
+      version: ${{ needs.plan.outputs.version }}
+      build_number: ${{ needs.plan.outputs.build_number }}
+
+  ios:
+    needs: [checks, plan]
+    if: needs.plan.outputs.version != ''
+    uses: ./.github/workflows/ios-build.yml
+    with:
+      version: ${{ needs.plan.outputs.version }}
+      build_number: ${{ needs.plan.outputs.build_number }}
+
+  web:
+    needs: [checks, plan]
+    if: needs.plan.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      pages_artifact: ${{ steps.pages_name.outputs.name }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Package Pages and release files
+        env:
+          RELEASE_BEFORE: ${{ github.event.before }}
+          RELEASE_OVERRIDE: ${{ inputs.version }}
+          KESHBEKER_VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          node scripts/package-release.mjs package web-release/site
+          cp web-release/site/release.json web-release/release.json
+          (cd web-release/site && zip -q -r "../Keshbecker-v$KESHBEKER_VERSION-web.zip" .)
+      - name: Name the Pages artifact for this attempt
+        id: pages_name
+        run: echo "name=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          name: ${{ steps.pages_name.outputs.name }}
+          path: web-release/site
+          retention-days: 7
+      - uses: actions/upload-artifact@v6
+        with:
+          name: release-web
+          path: |
+            web-release/*.zip
+            web-release/release-notes.md
+            web-release/release.json
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  pages:
+    needs: [android, ios, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Prevent deployment of an outdated commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$tip" != "$GITHUB_SHA" ]]; then
+            echo '::error::main advanced during the build. Run the release from the current main.'
+            exit 1
+          fi
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: ${{ needs.web.outputs.pages_artifact }}
+
+  release:
+    needs: [plan, pages]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: release-*
+          path: release-files
+          merge-multiple: true
+      - name: Publish complete release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        working-directory: release-files
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          files=("Keshbecker-$tag.apk" "Keshbecker-$tag.aab" "Keshbecker-$tag-ios-simulator.zip" "Keshbecker-$tag-web.zip" release.json)
+          for file in "${files[@]}" release-notes.md; do test -s "$file"; done
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"$tag\") | [.draft,.target_commitish] | @tsv")
+          if [[ -n "$existing" ]]; then
+            IFS=$'\t' read -r draft target <<< "$existing"
+            if [[ "$draft" == false ]]; then
+              published=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)
+              [[ "$published" == "$GITHUB_SHA" ]]
+              exit 0
+            fi
+            if [[ "$target" != "$GITHUB_SHA" ]]; then
+              echo "::error::$tag is reserved by a draft for a different commit."
+              exit 1
+            fi
+          else
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+              --title "Keshbecker $tag" --notes-file release-notes.md
+          fi
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber "${files[@]}" SHA256SUMS.txt
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest

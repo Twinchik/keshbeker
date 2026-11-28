@@ -2,13 +2,21 @@ name: iOS Simulator
 
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: ''
+      build_number:
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: ios-simulator-${{ github.ref }}
-  cancel-in-progress: true
+  group: ios-simulator-${{ github.ref }}-${{ inputs.version || 'preview' }}
+  cancel-in-progress: ${{ !inputs.version }}
 
 jobs:
   simulator:
@@ -24,15 +32,29 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+        if: ${{ !inputs.version }}
       - run: npm run mobile:build:ios
+        env:
+          KESHBEKER_VERSION: ${{ inputs.version }}
+          KESHBEKER_BUILD_NUMBER: ${{ inputs.build_number }}
+      - name: Name release ZIP
+        if: inputs.version
+        env:
+          KESHBEKER_VERSION: ${{ inputs.version }}
+        run: |
+          mv mobile/artifacts/keshbeker-simulator.zip "mobile/artifacts/Keshbecker-v$KESHBEKER_VERSION-ios-simulator.zip"
       - uses: actions/upload-artifact@v6
         with:
-          name: keshbeker-ios-simulator
-          path: mobile/artifacts/keshbeker-simulator.zip
+          name: ${{ inputs.version && 'release-ios' || 'keshbeker-ios-simulator' }}
+          path: mobile/artifacts/*simulator.zip
           if-no-files-found: error
+          overwrite: true
+          retention-days: 7
       - uses: actions/upload-artifact@v6
         if: failure()
         with:
           name: ios-diagnostics
           path: mobile/artifacts/*.log
           if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7

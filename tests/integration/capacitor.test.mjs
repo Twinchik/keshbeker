@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, it } from 'vitest';
 import { appFiles, assertPublicConfig, prepareWeb, root } from '../../scripts/build-web.mjs';
+import capacitorConfig from '../../mobile/capacitor.config.ts';
 import { parseNativeAuthLink } from '../../mobile/auth-link.mjs';
 
 // @covers scripts/build-web.mjs#prepareWeb
@@ -56,4 +57,9 @@ it('accepts only a single PKCE code on an expected native link', () => {
   for (const invalid of ['https://auth?code=ok', 'keshbeker://OTHER?code=ok', 'keshbeker://auth?code=a&code=b', 'keshbeker://auth?code=%0A', 'keshbeker://auth#access_token=x']) {
     expect(parseNativeAuthLink(invalid)).toBeNull();
   }
+});
+
+it('targets the bundled site and preserves the Android and iOS application identifier', () => {
+  expect(capacitorConfig).toMatchObject({ appId: 'dev.keshbeker.preview', webDir: 'dist' });
+  expect(capacitorConfig.server).toBeUndefined();
 });

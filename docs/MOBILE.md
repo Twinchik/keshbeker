@@ -19,7 +19,7 @@
 - **iOS Simulator.** Распакуй ZIP через `ditto -x -k mobile/artifacts/keshbeker-simulator.zip /tmp/keshbeker-sim`, затем выполни `xcrun simctl install booted /tmp/keshbeker-sim/App.app` и `xcrun simctl launch booted dev.keshbeker.preview`. Сборка использует подпись Xcode для симулятора.
 - **Физический iPhone.** Выполни `npm run mobile:sync:ios` и `npm run mobile:ios`. В Xcode выбери подключённый iPhone и **Signing & Capabilities → Personal Team**, включи автоматическое управление подписью и запусти проект. Если идентификатор недоступен команде, используй уникальный идентификатор для своей локальной копии. Подпись TestFlight согласуется отдельно.
 - **Android.** Выполни `adb install -r mobile/artifacts/keshbeker-preview.apk` и `adb shell am start -n dev.keshbeker.preview/.MainActivity`. Для обновления требуется та же подпись. Переход со сборки с другим сертификатом потребует управления её данными перед переустановкой.
-- **CI Android.** После публикации ветки запусти **Android preview** вручную. Для стабильной preview-подписи настрой `ANDROID_PREVIEW_KEYSTORE_BASE64`, `ANDROID_PREVIEW_STORE_PASSWORD`, `ANDROID_PREVIEW_KEY_ALIAS` и `ANDROID_PREVIEW_KEY_PASSWORD`. При отсутствии ключа используется отладочная подпись текущего runner. Вариант `KESHBEKER_BUILD_AAB=1` формирует неподписанный AAB для будущей релизной цепочки.
+- **CI Android.** После публикации ветки запусти **Android preview or release build** вручную для preview. Для стабильной preview-подписи настрой `ANDROID_PREVIEW_KEYSTORE_BASE64`, `ANDROID_PREVIEW_STORE_PASSWORD`, `ANDROID_PREVIEW_KEY_ALIAS` и `ANDROID_PREVIEW_KEY_PASSWORD`. При отсутствии ключа используется отладочная подпись текущего runner. Вариант `KESHBEKER_BUILD_AAB=1` формирует неподписанный AAB для будущей релизной цепочки.
 
 ### Данные, доступы и ресурсы
 
@@ -28,3 +28,5 @@
 Шрифты Unbounded и Onest поставляются с OFL. Supabase SDK и Capacitor поставляются с MIT, Tesseract.js, его core и исходные модели tessdata_fast — с Apache 2.0. Тексты лицензий клиентских зависимостей включены в мобильный пакет. [Лицензия моделей](https://github.com/tesseract-ocr/tessdata_fast/blob/main/LICENSE)
 
 Подробные требования к платформам см. в [документации Capacitor](https://capacitorjs.com/docs/getting-started/environment-setup).
+
+Production APK/AAB и Simulator ZIP используют версию из общей релизной цепочки. [Автоматизация и подпись](RELEASE.md)

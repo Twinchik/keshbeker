@@ -149,12 +149,13 @@ npm run code:index:check
 
 ## GitHub Actions
 
-- [CI](.github/workflows/ci.yml) запускает статические проверки и тесты.
-- [Android preview](.github/workflows/android-build.yml) собирает APK после релевантных изменений в `develop` и поддерживает ручной запуск. После успешного запуска откройте его страницу в **Actions** и скачайте **keshbeker-android-preview** из **Artifacts**.
-- [iOS Simulator](.github/workflows/ios-build.yml) запускается вручную и сохраняет сборку для симулятора в **keshbeker-ios-simulator**.
-- [Supabase keep-alive](.github/workflows/supabase-keep-alive.yml) выполняется отдельно от сборок.
+[![CI](https://github.com/Twinchik/keshbeker/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Twinchik/keshbeker/actions/workflows/ci.yml)
 
-Мобильные workflow описаны в ветке Capacitor. Их успешные запуски в GitHub Actions пока не подтверждены.
+- PR в `develop` или `main` запускает CI. После успешного CI в `develop` изменения приложения собираются в **keshbeker-android-preview**. APK доступен в **Artifacts**.
+- Production workflow рассчитан на `main`. После проверок он собирает подписанные APK и AAB, ZIP для iOS Simulator и веб-пакет. Публичные сборки будут доступны в [GitHub Releases](https://github.com/Twinchik/keshbeker/releases) после настройки Pages и Android-подписи.
+- iOS Simulator также можно собрать вручную. Workflow Supabase keep-alive выполняется отдельно.
+
+[Настройка релизов и подписи](docs/RELEASE.md)
 
 ## Разработка и планы
 

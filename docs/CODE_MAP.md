@@ -28,3 +28,4 @@
 | Мобильное окружение, App Plugin, локальный OCR | [mobile/bridge.mjs](../mobile/bridge.mjs) |
 | Разбор входящих PKCE-ссылок | [mobile/auth-link.mjs](../mobile/auth-link.mjs) |
 | Сборка нативных пакетов | [scripts/build-android.sh](../scripts/build-android.sh) · [scripts/build-ios.sh](../scripts/build-ios.sh) |
+| SemVer, changelog и подготовка Pages | [scripts/release-plan.mjs](../scripts/release-plan.mjs) · [scripts/package-release.mjs](../scripts/package-release.mjs) |

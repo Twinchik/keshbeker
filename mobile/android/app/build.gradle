@@ -7,8 +7,8 @@ android {
         applicationId "dev.keshbeker.preview"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode = (System.getenv("KESHBEKER_BUILD_NUMBER") ?: "1").toInteger()
+        versionName = (System.getenv("KESHBEKER_VERSION") ?: "1.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -17,6 +17,14 @@ android {
         }
     }
     signingConfigs {
+        if (System.getenv('KESHBEKER_RELEASE_KEYSTORE')) {
+            production {
+                storeFile file(System.getenv('KESHBEKER_RELEASE_KEYSTORE'))
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
         if (System.getenv('KESHBEKER_PREVIEW_KEYSTORE')) {
             preview {
                 storeFile file(System.getenv('KESHBEKER_PREVIEW_KEYSTORE'))
@@ -34,6 +42,9 @@ android {
             }
         }
         release {
+            if (signingConfigs.findByName('production')) {
+                signingConfig signingConfigs.production
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
