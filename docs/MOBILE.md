@@ -14,6 +14,8 @@
 
 На macOS можно указать `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` для iOS. Если Android Studio уже содержит JDK 21, используй её JBR как `JAVA_HOME`. Укажи Android SDK в `ANDROID_HOME` или через `mobile/android/local.properties`.
 
+Общий workflow Android для preview и релизов настраивает JDK 21, затем устанавливает Command-line Tools и принимает лицензии через `android-actions/setup-android`. Перед настройкой Gradle шаг **Verify Android SDK** выводит путь к `sdkmanager`, его версию и проверяет SDK 36, Build Tools 36.0.0 и совпадение `ANDROID_HOME` с `ANDROID_SDK_ROOT`.
+
 ### Установка и обновления
 
 - **iOS Simulator.** Распакуй ZIP через `ditto -x -k mobile/artifacts/keshbeker-simulator.zip /tmp/keshbeker-sim`, затем выполни `xcrun simctl install booted /tmp/keshbeker-sim/App.app` и `xcrun simctl launch booted dev.keshbeker.preview`. Сборка использует подпись Xcode для симулятора.
