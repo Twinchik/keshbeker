@@ -1,0 +1,37 @@
+{
+  "file": "scripts/release-plan.mjs",
+  "purpose": "",
+  "imports": [
+    {"source":"node:child_process","names":["execFileSync"]},
+    {"source":"node:fs","names":["appendFileSync"]},
+    {"source":"node:url","names":["pathToFileURL"]}
+  ],
+  "exports": [
+    {"name":"parseVersion"},
+    {"name":"compareVersions"},
+    {"name":"describeChange"},
+    {"name":"nextVersion"},
+    {"name":"releaseNotes"},
+    {"name":"planRelease"}
+  ],
+  "symbols": [
+    {"name":"execFileSync","type":"import","file":"scripts/release-plan.mjs","start":1,"end":1,"signature":"import from node:child_process","description":"","tests":[]},
+    {"name":"appendFileSync","type":"import","file":"scripts/release-plan.mjs","start":2,"end":2,"signature":"import from node:fs","description":"","tests":[]},
+    {"name":"pathToFileURL","type":"import","file":"scripts/release-plan.mjs","start":3,"end":3,"signature":"import from node:url","description":"","tests":[]},
+    {"name":"parseVersion","type":"export","file":"scripts/release-plan.mjs","start":9,"end":14,"signature":"export parseVersion","description":"","tests":[]},
+    {"name":"parseVersion","type":"function","file":"scripts/release-plan.mjs","start":9,"end":14,"signature":"parseVersion(version)","description":"","tests":[]},
+    {"name":"compareVersions","type":"export","file":"scripts/release-plan.mjs","start":16,"end":19,"signature":"export compareVersions","description":"","tests":[]},
+    {"name":"compareVersions","type":"function","file":"scripts/release-plan.mjs","start":16,"end":19,"signature":"compareVersions(a, b)","description":"","tests":[]},
+    {"name":"describeChange","type":"export","file":"scripts/release-plan.mjs","start":21,"end":29,"signature":"export describeChange","description":"","tests":[]},
+    {"name":"describeChange","type":"function","file":"scripts/release-plan.mjs","start":21,"end":29,"signature":"describeChange(message, files)","description":"","tests":["tests/integration/release.test.mjs"]},
+    {"name":"nextVersion","type":"export","file":"scripts/release-plan.mjs","start":31,"end":45,"signature":"export nextVersion","description":"","tests":[]},
+    {"name":"nextVersion","type":"function","file":"scripts/release-plan.mjs","start":31,"end":45,"signature":"nextVersion(base, changes, override = …)","description":"","tests":["tests/integration/release.test.mjs"]},
+    {"name":"releaseNotes","type":"export","file":"scripts/release-plan.mjs","start":47,"end":57,"signature":"export releaseNotes","description":"","tests":[]},
+    {"name":"releaseNotes","type":"function","file":"scripts/release-plan.mjs","start":47,"end":57,"signature":"releaseNotes(changes, {…})","description":"","tests":["tests/integration/release.test.mjs"]},
+    {"name":"clean","type":"arrow","file":"scripts/release-plan.mjs","start":48,"end":50,"signature":"clean(value)","description":"","tests":[]},
+    {"name":"git","type":"function","file":"scripts/release-plan.mjs","start":59,"end":61,"signature":"git(...args)","description":"","tests":[]},
+    {"name":"changedFiles","type":"function","file":"scripts/release-plan.mjs","start":63,"end":65,"signature":"changedFiles(commit)","description":"","tests":[]},
+    {"name":"planRelease","type":"export","file":"scripts/release-plan.mjs","start":67,"end":98,"signature":"export planRelease","description":"","tests":[]},
+    {"name":"planRelease","type":"function","file":"scripts/release-plan.mjs","start":67,"end":98,"signature":"planRelease({…} = …)","description":"","tests":[]}
+  ]
+}

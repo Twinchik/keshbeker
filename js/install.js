@@ -11,7 +11,7 @@ const isStandalone = () => matchMedia("(display-mode: standalone)").matches || n
 // встроенные браузеры (Telegram, Instagram, VK…) не умеют добавлять на экран «Домой»
 const inAppBrowser = /telegram|instagram|fban|fbav|vkclient|line\//i.test(ua);
 
-function canOfferInstall(){ return !isStandalone() && (!!installPrompt || isIOS); }
+function canOfferInstall(){ return !window.KESHBEKER_NATIVE && !isStandalone() && (!!installPrompt || isIOS); }
 function refreshInstallUI(){
   const show = canOfferInstall();
   document.querySelectorAll("[data-install]").forEach(el => { el.hidden = !show; });

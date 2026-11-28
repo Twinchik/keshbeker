@@ -1,0 +1,50 @@
+{
+  "name": "keshbeker",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "code:index": "node scripts/generate-code-map.mjs",
+    "code:index:check": "node scripts/generate-code-map.mjs --check",
+    "code:find": "node scripts/find-symbol.mjs",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "npm run mobile:prepare && playwright test",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "check": "npm run code:index:check && npm run lint && npm test",
+    "mobile:prepare": "node scripts/build-web.mjs",
+    "mobile:sync": "npm run mobile:prepare && cd mobile && cap sync",
+    "mobile:sync:ios": "npm run mobile:prepare && cd mobile && cap sync ios",
+    "mobile:sync:android": "npm run mobile:prepare && cd mobile && cap sync android",
+    "mobile:ios": "cd mobile && cap open ios",
+    "mobile:android": "cd mobile && cap open android",
+    "mobile:build:android": "bash scripts/build-android.sh",
+    "mobile:build:ios": "bash scripts/build-ios.sh",
+    "mobile:check": "npm run mobile:prepare && vitest run tests/integration/capacitor.test.mjs"
+  },
+  "devDependencies": {
+    "@babel/parser": "7.29.15",
+    "@capacitor/cli": "8.6.3",
+    "@fontsource/onest": "5.3.1",
+    "@fontsource/unbounded": "5.3.0",
+    "@playwright/test": "1.65.1",
+    "@supabase/supabase-js": "2.45.4",
+    "@vitest/coverage-v8": "4.1.12",
+    "esbuild": "0.28.2",
+    "eslint": "10.16.0",
+    "globals": "17.14.0",
+    "tesseract.js": "5.1.1",
+    "tesseract.js-core": "5.1.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
+  },
+  "workspaces": [
+    "mobile"
+  ]
+}

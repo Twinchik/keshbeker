@@ -1,0 +1,12 @@
+{
+  "file": "mobile/auth-link.mjs",
+  "purpose": "",
+  "imports": [],
+  "exports": [
+    {"name":"parseNativeAuthLink"}
+  ],
+  "symbols": [
+    {"name":"parseNativeAuthLink","type":"export","file":"mobile/auth-link.mjs","start":1,"end":10,"signature":"export parseNativeAuthLink","description":"","tests":[]},
+    {"name":"parseNativeAuthLink","type":"function","file":"mobile/auth-link.mjs","start":1,"end":10,"signature":"parseNativeAuthLink(value)","description":"","tests":["tests/integration/capacitor.test.mjs"]}
+  ]
+}

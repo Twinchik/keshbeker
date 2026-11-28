@@ -1,0 +1,30 @@
+{
+  "file": "scripts/build-web.mjs",
+  "purpose": "",
+  "imports": [
+    {"source":"node:fs/promises","names":["copyFile","mkdir","readFile","rename","rm","writeFile"]},
+    {"source":"node:path","names":["path"]},
+    {"source":"node:url","names":["fileURLToPath"]},
+    {"source":"esbuild","names":["build"]}
+  ],
+  "exports": [
+    {"name":"root"},
+    {"name":"appFiles"},
+    {"name":"assertPublicConfig"},
+    {"name":"prepareWeb"}
+  ],
+  "symbols": [
+    {"name":"copyFile, mkdir, readFile, rename, rm, writeFile","type":"import","file":"scripts/build-web.mjs","start":1,"end":1,"signature":"import from node:fs/promises","description":"","tests":[]},
+    {"name":"path","type":"import","file":"scripts/build-web.mjs","start":2,"end":2,"signature":"import from node:path","description":"","tests":[]},
+    {"name":"fileURLToPath","type":"import","file":"scripts/build-web.mjs","start":3,"end":3,"signature":"import from node:url","description":"","tests":[]},
+    {"name":"build","type":"import","file":"scripts/build-web.mjs","start":4,"end":4,"signature":"import from esbuild","description":"","tests":[]},
+    {"name":"root","type":"export","file":"scripts/build-web.mjs","start":6,"end":6,"signature":"export root","description":"","tests":[]},
+    {"name":"appFiles","type":"export","file":"scripts/build-web.mjs","start":7,"end":12,"signature":"export appFiles","description":"","tests":[]},
+    {"name":"assertPublicConfig","type":"export","file":"scripts/build-web.mjs","start":22,"end":32,"signature":"export assertPublicConfig","description":"","tests":[]},
+    {"name":"assertPublicConfig","type":"function","file":"scripts/build-web.mjs","start":22,"end":32,"signature":"assertPublicConfig(source)","description":"","tests":["tests/integration/capacitor.test.mjs"]},
+    {"name":"replaceRequired","type":"function","file":"scripts/build-web.mjs","start":34,"end":37,"signature":"replaceRequired(source, search, value)","description":"","tests":[]},
+    {"name":"prepareWeb","type":"export","file":"scripts/build-web.mjs","start":39,"end":81,"signature":"export prepareWeb","description":"","tests":[]},
+    {"name":"prepareWeb","type":"function","file":"scripts/build-web.mjs","start":39,"end":81,"signature":"async prepareWeb(destination = …)","description":"","tests":["tests/integration/capacitor.test.mjs"]},
+    {"name":"copy","type":"arrow","file":"scripts/build-web.mjs","start":42,"end":46,"signature":"async copy(source, to)","description":"","tests":[]}
+  ]
+}
