@@ -38,7 +38,7 @@ export default [
     rules: { ...syntaxRules, 'no-unused-vars': ['error', { argsIgnorePattern: '^_' }] },
   },
   {
-    files: ['tests/e2e/*.mjs', 'mobile/bridge.mjs'],
+    files: ['tests/e2e/*.mjs', 'mobile/bridge.mjs', 'scripts/capture-readme.mjs'],
     languageOptions: { globals: globals.browser },
   },
 ];

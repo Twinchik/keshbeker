@@ -1,0 +1,18 @@
+{
+  "file": "scripts/capture-readme.mjs",
+  "purpose": "",
+  "imports": [
+    {"source":"@playwright/test","names":["chromium"]},
+    {"source":"node:fs/promises","names":["mkdir","readFile"]},
+    {"source":"node:path","names":["path"]},
+    {"source":"../tests/fixtures/readme-demo.mjs","names":["demoInitializer","demoQueries","mockSupabase"]}
+  ],
+  "exports": [],
+  "symbols": [
+    {"name":"chromium","type":"import","file":"scripts/capture-readme.mjs","start":1,"end":1,"signature":"import from @playwright/test","description":"","tests":[]},
+    {"name":"mkdir, readFile","type":"import","file":"scripts/capture-readme.mjs","start":2,"end":2,"signature":"import from node:fs/promises","description":"","tests":[]},
+    {"name":"path","type":"import","file":"scripts/capture-readme.mjs","start":3,"end":3,"signature":"import from node:path","description":"","tests":[]},
+    {"name":"demoInitializer, demoQueries, mockSupabase","type":"import","file":"scripts/capture-readme.mjs","start":4,"end":4,"signature":"import from ../tests/fixtures/readme-demo.mjs","description":"","tests":[]},
+    {"name":"capture","type":"arrow","file":"scripts/capture-readme.mjs","start":26,"end":26,"signature":"capture(name)","description":"","tests":[]}
+  ]
+}
