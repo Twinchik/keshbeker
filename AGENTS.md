@@ -29,10 +29,10 @@ GitHub Pages раздаёт интерфейс. Supabase отвечает за �
 
 ## Git и безопасность
 
-`main` — стабильная ветка, `develop` — ветка разработки.
+`feature/*` → `develop` → `main`. Последняя ветка стабильная и защищена от переписывания истории.
 Используй рабочие ветки `feature/*`, `fix/*`, `refactor/*`, `test/*`.
 Сохраняй чужие изменения. Commit, push, merge и публикация требуют согласования.
-Сохраняй sandbox. Запрещено менять production Supabase и автоматически развёртывать проект.
+Сохраняй sandbox. Запрещено менять production Supabase. Автоматическая публикация выполняется только релизным workflow из защищённой `main` после интеграции и настройки владельцем.
 Не сохраняй данные платежей, реальные банковские скриншоты, секреты или ключ service_role в клиенте.
 Тесты используют синтетические данные и изолированную сеть. Сохраняй PWA.
 
@@ -48,3 +48,10 @@ GitHub Pages раздаёт интерфейс. Supabase отвечает за �
 - [Продукт](docs/PROJECT.md) · [Архитектура](docs/ARCHITECTURE.md) · [Карта кода](docs/CODE_MAP.md)
 - [Разработка](docs/DEVELOPMENT.md) · [Тестирование](docs/TESTING.md) · [Безопасность](docs/SECURITY.md)
 - [Мобильный план](docs/ROADMAP.md) · [Решения](docs/DECISIONS.md) · [Статус](docs/STATUS.md)
+
+## Capacitor
+
+Меняй интерфейс и бизнес-логику в исходных `index.html`, `css/` и `js/`.
+Обновляй `mobile/dist` и копии в нативных проектах только через `npm run mobile:sync`.
+Команды проверок и сборок описаны в [docs/MOBILE.md](docs/MOBILE.md).
+Версионирование и подготовку релизов выполняют скрипты и GitHub Actions без LLM. См. [docs/RELEASE.md](docs/RELEASE.md).

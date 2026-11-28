@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Кешбекер</string>
+    <string name="title_activity_main">Кешбекер</string>
+    <string name="package_name">dev.keshbeker.preview</string>
+    <string name="custom_url_scheme">dev.keshbeker.preview</string>
+</resources>

@@ -1,0 +1,17 @@
+{
+  "file": "mobile/bridge.mjs",
+  "purpose": "",
+  "imports": [
+    {"source":"@capacitor/app","names":["App"]},
+    {"source":"@capacitor/core","names":["Capacitor"]},
+    {"source":"./auth-link.mjs","names":["parseNativeAuthLink"]}
+  ],
+  "exports": [],
+  "symbols": [
+    {"name":"App","type":"import","file":"mobile/bridge.mjs","start":1,"end":1,"signature":"import from @capacitor/app","description":"","tests":[]},
+    {"name":"Capacitor","type":"import","file":"mobile/bridge.mjs","start":2,"end":2,"signature":"import from @capacitor/core","description":"","tests":[]},
+    {"name":"parseNativeAuthLink","type":"import","file":"mobile/bridge.mjs","start":3,"end":3,"signature":"import from ./auth-link.mjs","description":"","tests":[]},
+    {"name":"onAuthLink","type":"method","file":"mobile/bridge.mjs","start":14,"end":23,"signature":"async onAuthLink(callback)","description":"","tests":[]},
+    {"name":"dispatch","type":"arrow","file":"mobile/bridge.mjs","start":16,"end":19,"signature":"dispatch({…})","description":"","tests":[]}
+  ]
+}

@@ -268,7 +268,7 @@ function openShop(name="", isNew){
   drawPrev();
   nameEl.addEventListener("input",drawPrev);
   $("#shP").addEventListener("input",drawPrev);
-  setTimeout(()=>(nameEl.value?$("#shP"):nameEl).focus(),50);
+  setTimeout(()=>(nameEl.value?$("#shP"):nameEl)?.focus(),50);
   const close=()=>s.remove();
   s.addEventListener("click",e=>{ if(e.target===s) close(); });
   s.addEventListener("keydown",e=>{ if(e.key==="Escape") close(); });

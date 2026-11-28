@@ -1,0 +1,133 @@
+name: Android preview or release build
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_aab:
+        description: Also build an unsigned AAB
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: ''
+      build_number:
+        type: string
+        default: ''
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
+      ANDROID_PREVIEW_KEYSTORE_BASE64:
+        required: false
+      ANDROID_PREVIEW_STORE_PASSWORD:
+        required: false
+      ANDROID_PREVIEW_KEY_ALIAS:
+        required: false
+      ANDROID_PREVIEW_KEY_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build-${{ github.ref }}-${{ inputs.version || 'preview' }}
+  cancel-in-progress: ${{ !inputs.version }}
+
+jobs:
+  apk:
+    if: ${{ !inputs.version || github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment: ${{ inputs.version && 'android-release' || 'android-preview' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check release signing configuration
+        if: inputs.version
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for variable in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!variable}" ]]; then
+              echo "::error::Missing $variable in the android-release environment"
+              exit 1
+            fi
+          done
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v5
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - run: npm ci
+      - run: npm run check
+        if: github.event_name == 'workflow_dispatch' && !inputs.version
+      - name: Build preview APK
+        if: ${{ !inputs.version }}
+        env:
+          PREVIEW_KEYSTORE_BASE64: ${{ secrets.ANDROID_PREVIEW_KEYSTORE_BASE64 }}
+          KESHBEKER_PREVIEW_STORE_PASSWORD: ${{ secrets.ANDROID_PREVIEW_STORE_PASSWORD }}
+          KESHBEKER_PREVIEW_KEY_ALIAS: ${{ secrets.ANDROID_PREVIEW_KEY_ALIAS }}
+          KESHBEKER_PREVIEW_KEY_PASSWORD: ${{ secrets.ANDROID_PREVIEW_KEY_PASSWORD }}
+          KESHBEKER_BUILD_AAB: ${{ inputs.build_aab && '1' || '0' }}
+        run: |
+          if [[ -n "$PREVIEW_KEYSTORE_BASE64" ]]; then
+            umask 077
+            export KESHBEKER_PREVIEW_KEYSTORE
+            KESHBEKER_PREVIEW_KEYSTORE=$(mktemp "$RUNNER_TEMP/keshbeker-preview.XXXXXX")
+            trap 'rm -f "$KESHBEKER_PREVIEW_KEYSTORE"' EXIT
+            printf '%s' "$PREVIEW_KEYSTORE_BASE64" | base64 --decode > "$KESHBEKER_PREVIEW_KEYSTORE"
+          else
+            echo '::warning::Using the runner debug key. Configure a persistent preview keystore for in-place updates.'
+          fi
+          npm run mobile:build:android
+      - name: Build signed APK and AAB
+        if: inputs.version
+        env:
+          KESHBEKER_VERSION: ${{ inputs.version }}
+          KESHBEKER_BUILD_NUMBER: ${{ inputs.build_number }}
+          KESHBEKER_ANDROID_RELEASE: '1'
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          umask 077
+          export KESHBEKER_RELEASE_KEYSTORE
+          KESHBEKER_RELEASE_KEYSTORE=$(mktemp "$RUNNER_TEMP/keshbeker-release.XXXXXX")
+          trap 'rm -f "$KESHBEKER_RELEASE_KEYSTORE"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KESHBEKER_RELEASE_KEYSTORE"
+          unset ANDROID_KEYSTORE_BASE64
+          npm run mobile:build:android
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ inputs.version && 'release-android' || 'keshbeker-android-preview' }}
+          path: |
+            mobile/artifacts/*.apk
+            mobile/artifacts/*.aab
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: android-diagnostics
+          path: mobile/artifacts/*.log
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7

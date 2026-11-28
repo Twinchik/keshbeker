@@ -1,0 +1,26 @@
+{
+  "file": "scripts/package-release.mjs",
+  "purpose": "",
+  "imports": [
+    {"source":"node:fs/promises","names":["cp","mkdir","readFile","readdir","writeFile"]},
+    {"source":"node:path","names":["path"]},
+    {"source":"node:url","names":["pathToFileURL"]},
+    {"source":"./build-web.mjs","names":["appFiles","assertPublicConfig","root"]},
+    {"source":"./release-plan.mjs","names":["parseVersion","planRelease","releaseNotes"]}
+  ],
+  "exports": [
+    {"name":"checkAssets"},
+    {"name":"packageSite"}
+  ],
+  "symbols": [
+    {"name":"cp, mkdir, readFile, readdir, writeFile","type":"import","file":"scripts/package-release.mjs","start":1,"end":1,"signature":"import from node:fs/promises","description":"","tests":[]},
+    {"name":"path","type":"import","file":"scripts/package-release.mjs","start":2,"end":2,"signature":"import from node:path","description":"","tests":[]},
+    {"name":"pathToFileURL","type":"import","file":"scripts/package-release.mjs","start":3,"end":3,"signature":"import from node:url","description":"","tests":[]},
+    {"name":"appFiles, assertPublicConfig, root","type":"import","file":"scripts/package-release.mjs","start":4,"end":4,"signature":"import from ./build-web.mjs","description":"","tests":[]},
+    {"name":"parseVersion, planRelease, releaseNotes","type":"import","file":"scripts/package-release.mjs","start":5,"end":5,"signature":"import from ./release-plan.mjs","description":"","tests":[]},
+    {"name":"checkAssets","type":"export","file":"scripts/package-release.mjs","start":11,"end":26,"signature":"export checkAssets","description":"","tests":[]},
+    {"name":"checkAssets","type":"function","file":"scripts/package-release.mjs","start":11,"end":26,"signature":"async checkAssets(directory)","description":"","tests":["tests/integration/release.test.mjs"]},
+    {"name":"packageSite","type":"export","file":"scripts/package-release.mjs","start":28,"end":51,"signature":"export packageSite","description":"","tests":[]},
+    {"name":"packageSite","type":"function","file":"scripts/package-release.mjs","start":28,"end":51,"signature":"async packageSite(directory, {…})","description":"","tests":["tests/e2e/release-pwa.spec.mjs","tests/integration/release.test.mjs"]}
+  ]
+}

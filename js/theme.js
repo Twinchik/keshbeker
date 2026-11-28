@@ -42,7 +42,7 @@ darkMQ.addEventListener("change", syncThemeUI);
 syncThemeUI();
 
 // свежая версия сайта при каждом открытии (см. sw.js)
-if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(!window.KESHBEKER_NATIVE && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 // Liquid Glass при нажатии: кнопка раздувается, в месте касания светится, и чуть тянется за пальцем
 document.addEventListener("pointerdown", e => {

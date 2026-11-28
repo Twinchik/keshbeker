@@ -3,7 +3,7 @@
 // В первый раз скачивается движок и словарь (несколько МБ), дальше браузер берёт их из кеша.
 // Словарь (быстрая русская модель tessdata_fast) лежит рядом с сайтом: ocr/rus.traineddata.
 
-const OCR_JS = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+const OCR_JS = globalThis.KESHBEKER_NATIVE?.ocr.script || "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
 let ocrLoad = null, ocrWorker = null, ocrProgress = null;
 function loadOcr(){
   if(window.Tesseract) return Promise.resolve(window.Tesseract);
@@ -18,6 +18,7 @@ async function ocrGetWorker(){
   const T = await loadOcr();
   ocrWorker ||= T.createWorker(["rus", "eng"], 1, {
     langPath: new URL("ocr/", location.href).href, gzip: false,
+    ...(globalThis.KESHBEKER_NATIVE ? { workerPath: globalThis.KESHBEKER_NATIVE.ocr.workerPath, corePath: globalThis.KESHBEKER_NATIVE.ocr.corePath } : {}),
     logger: m => ocrProgress?.(m)
   }).catch(e => { ocrWorker = null; throw e; });
   return ocrWorker;

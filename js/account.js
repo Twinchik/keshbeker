@@ -129,11 +129,13 @@ const lsDel=k=>{ try{ localStorage.removeItem(k); }catch{} };
 // в аккаунт не попадают и остаются на этом устройстве для режима «без входа»
 const LS="cashback-wallet-cache-v2", GLS="cashbacker-guest-cards";
 const isGuest=()=>lsGet(GUEST)==="1";
-const lsKey=()=>isGuest()?GLS:LS;
+const nativeShell=window.KESHBEKER_NATIVE;
+let nativeCacheOwner=null;
+const lsKey=()=>isGuest()?GLS:nativeShell ? (nativeCacheOwner ? LS+"-"+nativeCacheOwner : null) : LS;
 // раньше гостевые карты лежали вместе с кешем аккаунта — переносим их в своё место
 if(isGuest() && lsGet(GLS)===null && lsGet(LS)!==null){ lsSet(GLS, lsGet(LS)); lsDel(LS); }
-const readLS=()=>{ try{ return JSON.parse(localStorage.getItem(lsKey())||"null"); }catch{ return null; } };
-const writeLS=v=>{ try{ localStorage.setItem(lsKey(),JSON.stringify(v)); }catch{} };
+const readLS=()=>{ try{ return JSON.parse((lsKey() && localStorage.getItem(lsKey()))||"null"); }catch{ return null; } };
+const writeLS=v=>{ try{ if(lsKey()) localStorage.setItem(lsKey(),JSON.stringify(v)); }catch{} };
 const setStatus=t=>$("#status").textContent=t;
 
 const cached=readLS(); if(Array.isArray(cached)){ setAll(cached); }
@@ -165,6 +167,7 @@ function makeCol(){
 function startSynced(){
   lsDel(GUEST); trackUser(session.user.id);
   account={viewer:{email:session.user.email}, synced:true}; drawAvatar(); showGate(false); setStatus("");
+  if(nativeShell) hideSplash(); // кеш доступен сразу, даже если запрос ждёт сеть
   const col=makeCol();
   store={
     save:async c=>{ writeLS(allCards); try{ await col.doc(c.id).set(c); setStatus(""); }catch(e){ setStatus("Не сохранилось: "+(e?.message||"нет связи")+". Попробуй ещё раз."); } },
@@ -177,7 +180,7 @@ function startSynced(){
     applyRoll(); writeLS(allCards); drawAvatar(); hideSplash();
     if(firstSnap){ firstSnap=false; maybeGuide(); }   // карт нет — откроется «Новая карта» с подсказками
     if(editing) return; render();
-  }, e=>setStatus("Нет связи с базой: "+(e.message||e)+". Проверь интернет или VPN."));
+  }, e=>{ if(nativeShell) hideSplash(); setStatus("Нет связи с базой: "+(e.message||e)+". Проверь интернет или VPN."); });
 }
 function loginFromGuest(){
   $("#authForm").hidden=false; $("#resetForm").hidden=true; setAuthMode("in");
@@ -194,6 +197,8 @@ function startGuest(){
 }
 async function signOut(){
   unsub?.(); unsub=null; store=null;
+  if(nativeShell && nativeCacheOwner) lsDel(LS+"-"+nativeCacheOwner);
+  nativeCacheOwner=null;
   lsDel(GUEST); lsDel(LS);
   setAll([]); selected=null; query=""; $("#q").value="";
   account={viewer:null, synced:false};
@@ -248,7 +253,7 @@ $("#authForm").addEventListener("submit",async e=>{
   const btn=$("#authSubmit"); btn.disabled=true; authMsg(authMode==="up"?"Регистрирую…":"Вхожу…");
   try{
     if(authMode==="up"){
-      const {data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:location.origin+location.pathname}});
+      const {data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:nativeShell?.redirect || location.origin+location.pathname}});
       if(error) throw error;
       track("signup");
       if(!data.session) authMsg("Готово! Мы отправили письмо на "+email+". Открой его и нажми на ссылку, чтобы подтвердить почту.","ok");
@@ -265,7 +270,7 @@ $("#forgotBtn").addEventListener("click",async()=>{
   const email=$("#authEmail").value.trim();
   if(!email) return authMsg("Впиши почту, и я пришлю ссылку для смены пароля.","err");
   if(!sb) return;
-  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:nativeShell?.recoveryRedirect || location.origin+location.pathname});
   authMsg(error?ruErr(error):"Если эта почта зарегистрирована, письмо со ссылкой придёт в течение пары минут. Проверь папку «Спам». Не пришло — значит, такой почты нет: зарегистрируйся.", error?"err":"ok");
 });
 $("#resetForm").addEventListener("submit",async e=>{
@@ -285,19 +290,45 @@ if(!window.supabase || cfgBad){
     : /\/rest\/v1/.test(CFG.url) ? "В config.js адрес проекта нужно указать без /rest/v1/ на конце."
     : "Сайт ещё не подключён к базе. Заполни config.js.","err");
 } else {
-  sb=window.supabase.createClient(CFG.url, CFG.key, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  let started=false;
+  sb=window.supabase.createClient(CFG.url, CFG.key, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:!nativeShell,...(nativeShell ? { flowType:"pkce" } : {})}});
+  let started=false, recovering=false;
+  const showRecovery=()=>{ showGate(true); $("#authForm").hidden=true; $("#resetForm").hidden=false; $("#guestBtn").hidden=true; };
+  const showSignedOut=()=>{ if(lsGet(GUEST)==="1") startGuest(); else { showGate(true); maybeWelcome(); } };
   sb.auth.onAuthStateChange((event, sess)=>{
     session=sess;
-    if(event==="PASSWORD_RECOVERY"){ showGate(true); $("#authForm").hidden=true; $("#resetForm").hidden=false; $("#guestBtn").hidden=true; return; }
-    if(sess && !started && $("#resetForm").hidden){ started=true; setTimeout(()=>{
+    if(event==="PASSWORD_RECOVERY"){ showRecovery(); return; }
+    if(sess && !started && !recovering && $("#resetForm").hidden){ started=true; setTimeout(()=>{
+      if(!session || recovering) return;
+      if(nativeShell) nativeCacheOwner=session.user.id;
       setAll(isGuest() ? [] : (readLS()||[]));   // гостевые карты в аккаунт не переносим
       startSynced(); },0); }
     if(!sess) started=false;
   });
   sb.auth.getSession().then(({data})=>{
-    if(!data.session){ if(lsGet(GUEST)==="1") startGuest(); else { showGate(true); maybeWelcome(); } }   // первый раз на сайте — сначала приветствие, потом вход
-  });
+    if(!data.session && !recovering && $("#resetForm").hidden) showSignedOut();
+  }).catch(()=>{ if(nativeShell && !session) showSignedOut(); });
+  let currentCode="";
+  nativeShell?.onAuthLink(async ({code,recovery})=>{
+    if(currentCode===code) return;
+    currentCode=code;
+    recovering=recovery;
+    try{
+      const {data,error}=await sb.auth.exchangeCodeForSession(code);
+      if(error || !data.session) throw error || new Error("Сессия не создана");
+      if(recovery){
+        unsub?.(); unsub=null; store=null;
+        nativeCacheOwner=data.session.user.id;
+        lsDel(GUEST);
+        setAll(readLS()||[]);
+        showRecovery();
+      }
+    }catch{
+      currentCode="";
+      if(!session) showSignedOut();
+      toast("Ссылка устарела. Запроси новое письмо.");
+    }finally{ recovering=false; }
+  }).catch(()=>{});
+
 }
 
 /* ---------- глазик в полях пароля: показать / скрыть, что вводишь ---------- */
