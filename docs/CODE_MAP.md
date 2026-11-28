@@ -19,3 +19,12 @@
 Генератор читает корневые исходники и каталоги `js/`, `src/`, `app/`, `mobile/`, `scripts/`.
 В тесте классического скрипта можно явно указать `// @covers js/data.js#rankCard`.
 Связь добавляется к однозначному символу. Для модулей учитываются прямые именованные импорты в тестах.
+
+## Capacitor
+
+| Область | Файл |
+| --- | --- |
+| Подготовка встроенных ресурсов | [scripts/build-web.mjs](../scripts/build-web.mjs) |
+| Мобильное окружение, App Plugin, локальный OCR | [mobile/bridge.mjs](../mobile/bridge.mjs) |
+| Разбор входящих PKCE-ссылок | [mobile/auth-link.mjs](../mobile/auth-link.mjs) |
+| Сборка нативных пакетов | [scripts/build-android.sh](../scripts/build-android.sh) · [scripts/build-ios.sh](../scripts/build-ios.sh) |

@@ -23,7 +23,7 @@ const syntaxRules = {
 };
 
 export default [
-  { ignores: ['coverage/**', 'playwright-report/**', 'test-results/**', 'docs/code-index/**'] },
+  { ignores: ['coverage/**', 'playwright-report/**', 'test-results/**', 'docs/code-index/**', 'mobile/dist/**', 'mobile/artifacts/**', 'mobile/ios/**', 'mobile/android/**'] },
   {
     files: ['js/*.js', 'sw.js'],
     languageOptions: {
@@ -38,7 +38,7 @@ export default [
     rules: { ...syntaxRules, 'no-unused-vars': ['error', { argsIgnorePattern: '^_' }] },
   },
   {
-    files: ['tests/e2e/*.mjs'],
+    files: ['tests/e2e/*.mjs', 'mobile/bridge.mjs'],
     languageOptions: { globals: globals.browser },
   },
 ];

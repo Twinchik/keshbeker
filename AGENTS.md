@@ -48,3 +48,9 @@ GitHub Pages раздаёт интерфейс. Supabase отвечает за �
 - [Продукт](docs/PROJECT.md) · [Архитектура](docs/ARCHITECTURE.md) · [Карта кода](docs/CODE_MAP.md)
 - [Разработка](docs/DEVELOPMENT.md) · [Тестирование](docs/TESTING.md) · [Безопасность](docs/SECURITY.md)
 - [Мобильный план](docs/ROADMAP.md) · [Решения](docs/DECISIONS.md) · [Статус](docs/STATUS.md)
+
+## Capacitor
+
+Меняй интерфейс и бизнес-логику в исходных `index.html`, `css/` и `js/`.
+Обновляй `mobile/dist` и копии в нативных проектах только через `npm run mobile:sync`.
+Команды проверок и сборок описаны в [docs/MOBILE.md](docs/MOBILE.md).

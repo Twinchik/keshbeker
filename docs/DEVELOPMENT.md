@@ -10,3 +10,5 @@
 `agents.max_depth` ограничивает вложенность V1. Для V2 запрет вложенного делегирования задан в инструкциях ролей.
 Роли architect и reviewer предназначены для чтения. Их shell и запрос дополнительных разрешений выключены.
 Параметры сверены со [схемой CLI 0.172.0](https://raw.githubusercontent.com/openai/codex/rust-v0.172.0/codex-rs/core/config.schema.json).
+
+Подготовка, синхронизация, сборка и установка Capacitor описаны в [MOBILE.md](MOBILE.md).

@@ -1,0 +1,10 @@
+{
+  "name": "keshbeker-native",
+  "private": true,
+  "dependencies": {
+    "@capacitor/core": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/ios": "8.6.3",
+    "@capacitor/android": "8.6.3"
+  }
+}

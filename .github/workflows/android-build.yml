@@ -1,0 +1,87 @@
+name: Android preview
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'index.html'
+      - 'css/**'
+      - 'js/**'
+      - 'icons/**'
+      - 'ocr/**'
+      - 'mobile/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'package*.json'
+      - '.github/workflows/android-build.yml'
+  workflow_dispatch:
+    inputs:
+      build_aab:
+        description: Also build an unsigned AAB
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v5
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - run: npm ci
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Build preview APK
+        env:
+          PREVIEW_KEYSTORE_BASE64: ${{ secrets.ANDROID_PREVIEW_KEYSTORE_BASE64 }}
+          KESHBEKER_PREVIEW_STORE_PASSWORD: ${{ secrets.ANDROID_PREVIEW_STORE_PASSWORD }}
+          KESHBEKER_PREVIEW_KEY_ALIAS: ${{ secrets.ANDROID_PREVIEW_KEY_ALIAS }}
+          KESHBEKER_PREVIEW_KEY_PASSWORD: ${{ secrets.ANDROID_PREVIEW_KEY_PASSWORD }}
+          KESHBEKER_BUILD_AAB: ${{ inputs.build_aab && '1' || '0' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "$PREVIEW_KEYSTORE_BASE64" ]]; then
+            umask 077
+            export KESHBEKER_PREVIEW_KEYSTORE="$RUNNER_TEMP/keshbeker-preview.jks"
+            trap 'rm -f "$KESHBEKER_PREVIEW_KEYSTORE"' EXIT
+            printf '%s' "$PREVIEW_KEYSTORE_BASE64" | base64 --decode > "$KESHBEKER_PREVIEW_KEYSTORE"
+          else
+            echo '::warning::Using the runner debug key. Configure a persistent preview keystore for in-place updates.'
+          fi
+          npm run mobile:build:android
+      - uses: actions/upload-artifact@v6
+        with:
+          name: keshbeker-android-preview
+          path: |
+            mobile/artifacts/*.apk
+            mobile/artifacts/*.aab
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: android-diagnostics
+          path: |
+            mobile/artifacts/*.log
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
