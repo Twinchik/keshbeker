@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [develop, main]
   push:
-    branches: [develop]
+    branches: [develop, 'feature/**', 'fix/**']
   workflow_dispatch:
   workflow_call:
 
@@ -19,13 +19,10 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    outputs:
-      preview: ${{ steps.preview.outputs.build }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-          fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
@@ -38,12 +35,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - run: node scripts/package-release.mjs check mobile/dist
-      - name: Detect Android preview changes
-        id: preview
-        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-        env:
-          RELEASE_BEFORE: ${{ github.event.before }}
-        run: node scripts/release-plan.mjs preview
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
@@ -63,7 +54,7 @@ jobs:
 
   android-preview:
     needs: checks
-    if: needs.checks.outputs.preview == 'true'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     uses: ./.github/workflows/android-build.yml
     secrets:
       ANDROID_PREVIEW_KEYSTORE_BASE64: ${{ secrets.ANDROID_PREVIEW_KEYSTORE_BASE64 }}

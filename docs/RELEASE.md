@@ -4,8 +4,8 @@
 
 | Событие | Результат |
 | --- | --- |
-| PR в `develop` или `main` | CI проверяет Code Map, ESLint, unit, integration, Playwright и мобильный пакет, включая проверку клиентских секретов |
-| Push в `develop` | CI, затем Android preview при изменении приложения. APK доступен в **Artifacts → keshbeker-android-preview** |
+| Push в `feature/**` или `fix/**`, PR в `develop` или `main` | CI проверяет Code Map, ESLint, unit, integration, Playwright и мобильный пакет, включая проверку клиентских секретов |
+| Push в `develop` | CI, затем Android Debug APK. APK доступен в **Artifacts → keshbeker-android-preview** |
 | Push в `main` | CI и расчёт версии. При наличии новой версии Android, iOS Simulator и веб-пакет собираются параллельно. После всех сборок обновляется Pages, затем публикуется полный GitHub Release |
 | Ручной запуск | Android preview или iOS Simulator можно запустить отдельно. **Production release** принимает только `main` |
 
@@ -41,7 +41,7 @@ keytool -genkeypair -storetype PKCS12 -keystore /secure/path/keshbecker-release.
 base64 < /secure/path/keshbecker-release.p12 | tr -d '\n' | gh secret set ANDROID_KEYSTORE_BASE64 --env android-release
 ```
 
-Остальные значения введите в настройках среды GitHub. Храните зашифрованную резервную копию ключа отдельно и проверьте, что она восстанавливается. Пароли храните в менеджере секретов. Для preview продолжает работать отдельный набор `ANDROID_PREVIEW_*`. Если release signing не настроен, production workflow завершится ошибкой до публикации.
+Остальные значения введите в настройках среды GitHub. Храните зашифрованную резервную копию ключа отдельно и проверьте, что она восстанавливается. Пароли храните в менеджере секретов. Для preview продолжает работать отдельный набор `ANDROID_PREVIEW_*`. Preview job не выбирает окружение и использует только отдельные `ANDROID_PREVIEW_*` или стандартную debug-подпись. Production Android job назначает `android-release` только для `main` с рассчитанной версией. Если release signing не настроен, production workflow завершится ошибкой до публикации. Оба режима используют общий composite action для установки JDK, Android Command-line Tools, принятия лицензий и диагностики `sdkmanager`.
 
 Идентификатор Android остаётся `dev.keshbeker.preview`. Обновление поверх установленной копии требует той же подписи. При переходе с debug APK сначала убедитесь, что нужный кошелёк и магазины синхронизированы, например сверив их в веб-версии после входа. Гостевые данные при необходимости заранее перенесите в аккаунт, если доступная версия приложения поддерживает перенос, или сохраните сведения вручную с возможностью заново добавить карты. Удаляйте старую копию только после проверки копии данных. Удаление может стереть локальный кошелёк.
 
