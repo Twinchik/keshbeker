@@ -54,7 +54,13 @@ function openEditor(card, startTab="cur"){
   $("#edClearNext").onclick=()=>{ editing.next={month:nm,items:[{n:"",p:5},...(editing.items||[]).filter(i=>isBase(i.n)).map(i=>({...i}))],draft:true,cleared:true}; tab0="next"; applyTab("next",true); };
   setTab(tab,true);
   const guided = editing.isNew && wantGuide();
-  if(!guided) setTimeout(()=>$("#edBank")?.focus(),50);
+  if(!guided){
+    const initialFocus=document.activeElement;
+    setTimeout(()=>{
+      // Не перехватываем фокус, если пользователь уже перешёл к другому полю.
+      if(s.isConnected && document.activeElement===initialFocus) s.querySelector("#edBank").focus();
+    },50);
+  }
   s.addEventListener("click",e=>{ if(e.target===s) closeEditor(); });
   $("#edCancel").onclick=closeEditor;
   $("#edSw").onclick=e=>{const b=e.target.closest("[data-st]"); if(!b)return; editing.style=b.dataset.st; editing.custom=null; $("#edSw").querySelectorAll("[data-st]").forEach(x=>x.setAttribute("aria-pressed",x===b)); $("#edOwn").setAttribute("aria-pressed","false"); drawPhoto();};

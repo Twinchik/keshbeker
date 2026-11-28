@@ -6,6 +6,7 @@ const dist = path.resolve('mobile/dist');
 const types = { '.html':'text/html', '.js':'application/javascript', '.css':'text/css', '.png':'image/png', '.wasm':'application/wasm', '.woff2':'font/woff2' };
 
 test('bundled UI enters guest mode, keeps a card and runs OCR with an offline worker', async ({ page, context }) => {
+  await page.clock.install({ time: new Date('2026-11-15T12:00:00Z') });
   const unexpected = [];
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -34,11 +35,17 @@ test('bundled UI enters guest mode, keeps a card and runs OCR with an offline wo
   });
   await page.goto('http://keshbeker.test/');
   await page.getByRole('button', { name: 'Продолжить без входа' }).click();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await page.locator('#addBtn').click();
   await page.locator('#edBank').fill('Учебный банк');
+  await page.locator('#edN0').focus();
+  await page.clock.runFor(50);
+  await expect(page.locator('#edN0')).toBeFocused();
+  await page.clock.resume();
   await page.locator('#edN0').fill('Аптеки');
   await page.locator('#edP0').fill('7');
   await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
+  await expect(page.locator('#edForm')).toBeHidden();
   await page.reload();
   await page.locator('#q').fill('Аптеки');
   await expect(page.locator('#answerBox')).toContainText('Учебный банк');
