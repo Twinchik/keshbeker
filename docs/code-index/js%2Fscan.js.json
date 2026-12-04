@@ -16,7 +16,7 @@
     {"name":"i.onload","type":"arrow","file":"js/scan.js","start":30,"end":30,"signature":"i.onload()","description":"","tests":[]},
     {"name":"scanCashback","type":"function","file":"js/scan.js","start":41,"end":52,"signature":"async scanCashback(file, onStep)","description":"","tests":[]},
     {"name":"ocrProgress","type":"arrow","file":"js/scan.js","start":42,"end":45,"signature":"ocrProgress(m)","description":"","tests":[]},
-    {"name":"layoutText","type":"function","file":"js/scan.js","start":66,"end":104,"signature":"layoutText(lines, W)","description":"","tests":[]},
+    {"name":"layoutText","type":"function","file":"js/scan.js","start":66,"end":104,"signature":"layoutText(lines, W)","description":"","tests":["tests/unit/scan.test.mjs"]},
     {"name":"H","type":"arrow","file":"js/scan.js","start":76,"end":76,"signature":"H(r)","description":"","tests":[]},
     {"name":"isPct","type":"arrow","file":"js/scan.js","start":77,"end":77,"signature":"isPct(s)","description":"","tests":[]},
     {"name":"isTile","type":"arrow","file":"js/scan.js","start":78,"end":78,"signature":"isTile(r)","description":"","tests":[]},

@@ -74,7 +74,7 @@ function layoutText(lines, W){
     return { segs, y0: l.bbox.y0, y1: l.bbox.y1 };
   }).filter(r => r.segs.length).sort((a, b) => a.y0 - b.y0);
   const H = r => Math.max(8, r.y1 - r.y0);
-  const isPct = s => { const m = s.t.match(/(\d{1,2}(?:[.,]\d{1,2})?)\s*[%％]/); return m && (s.t.replace(m[0], "").match(/[a-zа-яё]/gi) || []).length <= 2 ? m[1] + "%" : null; };   // «15% we» — процент с мусором от картинки
+  const isPct = s => { const m = s.t.match(/(\d+(?:[.,]\d+)?)\s*[%％]/); return m && (s.t.replace(m[0], "").match(/[a-zа-яё]/gi) || []).length <= 2 ? m[1] + "%" : null; };   // «15% we» — процент с мусором от картинки
   const isTile = r => r.segs.filter(isPct).length >= 2;
   const used = new Set(), emit = new Map();
   rows.forEach((r, i) => {
@@ -128,7 +128,7 @@ function parseCashback(text){
     if(!line){ if(!(last && OCR_PREP.test(last.n))) last = null; prev = ""; continue; }   // «М.Косметик в» — ждём продолжение и после пустой строки
     if(/\d{1,2}:\d{2}/.test(line)){ last = null; prev = ""; continue; }          // строка статуса телефона: время, заряд «85%»
     if(items.length && /партн[её]р|копим/i.test(line)) break;                    // дальше партнёры (Озон, «Копим бонусы» Сбера) — не наши категории
-    const m = line.match(/(\d{1,2}(?:[.,]\d{1,2})?)\s*[%％]/);
+    const m = line.match(/(\d+(?:[.,]\d+)?)\s*[%％]/);
     if(m){
       const p = parseFloat(m[1].replace(",", "."));
       let name = clean((line.slice(0, m.index) + " " + line.slice(m.index + m[0].length))
