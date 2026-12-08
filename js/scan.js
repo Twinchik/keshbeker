@@ -24,14 +24,14 @@ async function ocrGetWorker(){
   return ocrWorker;
 }
 // скриншот → холст не шире 1100 px (быстрее и точность та же)
-async function ocrImage(file){
+async function ocrImage(file, grayscale=true){
   let src;
   try{ src = await createImageBitmap(file, { imageOrientation: "from-image" }); }
   catch{ src = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); }); }
   const k = Math.min(1, 1100 / src.width), cv = document.createElement("canvas");
   cv.width = Math.round(src.width * k); cv.height = Math.round(src.height * k);
   const g = cv.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(src, 0, 0, cv.width, cv.height);
-  // в серый: цветные плашки с процентами (Сбер) так читаются заметно лучше
+  if(!grayscale) return cv; // для Дикси нужны исходные цвета галочек и плашек
   const d = g.getImageData(0, 0, cv.width, cv.height), px = d.data;
   for(let i = 0; i < px.length; i += 4){ const y = px[i] * .299 + px[i + 1] * .587 + px[i + 2] * .114; px[i] = px[i + 1] = px[i + 2] = y; }
   g.putImageData(d, 0, 0);
@@ -164,3 +164,79 @@ function parseCashback(text){
   return { items, base, month: mi, bank };
 }
 if(typeof module !== "undefined") module.exports = { parseCashback, layoutText };
+
+// Дикси: зелёные галочки справа означают выбранные категории, оранжевые плюсы — нет.
+// Светлый фон галочки не учитываем; берём только насыщенные зелёные пиксели.
+function selectedDixyRows(image){
+  const {width:w, height:h, data}=image, rows=[];
+  const left=Math.floor(w*.85), right=Math.ceil(w*.96);
+  let first=-1, last=-1, count=0, minX=w, maxX=0;
+  function finish(){
+    if(first<0) return;
+    const dy=last-first+1, dx=maxX-minX+1;
+    if(dy>=w*.009 && dy<=w*.065 && dx>=w*.012 && dx<=w*.065 && count>=w*w*.00009) rows.push(Math.round((first+last)/2));
+    first=-1; last=-1; count=0; minX=w; maxX=0;
+  }
+  for(let y=0;y<h;y++){
+    let hits=0, lo=w, hi=0;
+    for(let x=left;x<right;x++){
+      const i=(y*w+x)*4, r=data[i], g=data[i+1], b=data[i+2];
+      if(g>=135 && g-r>=25 && g-b>=75 && r<=190 && b<=120){ hits++; lo=Math.min(lo,x); hi=Math.max(hi,x); }
+    }
+    if(hits>=Math.max(2,Math.floor(w*.002))){
+      if(first>=0 && y-last>Math.max(2,Math.floor(w*.003))) finish();
+      if(first<0) first=y;
+      last=y; count+=hits; minX=Math.min(minX,lo); maxX=Math.max(maxX,hi);
+    }
+  }
+  finish();
+  return rows;
+}
+
+// Исключаем картинку слева и знак выбора справа; инвертируем только оранжевую плашку ставки.
+function prepareDixyCrop(img, y){
+  const w=img.width, half=Math.round(w*.068);
+  const x0=Math.round(w*.17), x1=Math.round(w*.85), y0=Math.max(0,y-half), y1=Math.min(img.height,y+half);
+  const cv=document.createElement("canvas"); cv.width=x1-x0; cv.height=y1-y0;
+  const g=cv.getContext("2d"); g.drawImage(img,x0,y0,cv.width,cv.height,0,0,cv.width,cv.height);
+  const pixels=g.getImageData(0,0,cv.width,cv.height), a=pixels.data;
+  let l=cv.width,r=-1,t=cv.height,b=-1;
+  for(let yy=0;yy<Math.min(cv.height,half);yy++) for(let xx=0;xx<Math.min(cv.width,Math.round(w*.18));xx++){
+    const i=(yy*cv.width+xx)*4;
+    if(a[i]>200 && a[i+1]>65 && a[i+1]<190 && a[i+2]<100 && a[i]-a[i+1]>40){
+      l=Math.min(l,xx); r=Math.max(r,xx); t=Math.min(t,yy); b=Math.max(b,yy);
+    }
+  }
+  if(r>=l && b>=t){
+    for(let yy=t;yy<=b;yy++) for(let xx=l;xx<=r;xx++){
+      const i=(yy*cv.width+xx)*4, v=255-a[i+2]; a[i]=a[i+1]=a[i+2]=v;
+    }
+    g.putImageData(pixels,0,0);
+  }
+  return cv;
+}
+
+function parseDixyRow(text){
+  const raw=String(text||"");
+  const rates=[...raw.matchAll(/(\d+(?:[.,]\d+)?)\s*[%％]/g)];
+  if(rates.length!==1) return null;
+  const m=rates[0], p=Number(m[1].replace(",","."));
+  const n=raw.slice(m.index+m[0].length).replace(/\s+/g," ").trim().replace(/^[^\p{L}\d]+/u,"").trim();
+  return p>0 && p<=100 && /\p{L}{2}/u.test(n) ? {n,p} : null;
+}
+
+async function scanDixyCashback(file, onStep){
+  onStep?.("load",0);
+  const img=await ocrImage(file,false);
+  const rows=selectedDixyRows(img.getContext("2d").getImageData(0,0,img.width,img.height));
+  if(!rows.length) return {items:[], detected:0};
+  const worker=await ocrGetWorker(), items=[];
+  for(let i=0;i<rows.length;i++){
+    onStep?.("read",i/rows.length);
+    const {data}=await worker.recognize(prepareDixyCrop(img,rows[i]));
+    const item=parseDixyRow(data.text);
+    if(item) items.push(item);
+  }
+  onStep?.("read",1);
+  return {items, detected:rows.length};
+}

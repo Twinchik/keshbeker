@@ -50,3 +50,27 @@ it('сохраняет 100% при разборе плиток с координ
   expect(parseCashback(layoutText(lines, 500)).items)
     .toEqual([{ n: 'Аптеки', p: 100 }, { n: 'Такси', p: 5 }]);
 });
+
+// @covers js/scan.js#selectedDixyRows
+it('находит зелёные галочки, а оранжевые плюсы и светлый фон игнорирует', () => {
+  const app = browserContext('js/data.js', 'js/scan.js');
+  const width=400, height=400, data=new Uint8ClampedArray(width*height*4);
+  data.fill(255);
+  const mark=(cx,cy,color)=>{ for(let y=cy-6;y<=cy+6;y++) for(let x=cx-9;x<=cx+9;x++) data.set(color,(y*width+x)*4); };
+  mark(360,80,[140,204,0,255]); mark(360,150,[255,125,0,255]);
+  mark(360,220,[235,247,205,255]); mark(360,290,[140,204,0,255]);
+  expect(app.get('selectedDixyRows')({width,height,data})).toEqual([80,290]);
+});
+
+// @covers js/scan.js#parseDixyRow
+it.each([
+  ['© 15%)\nХуторок', {n:'Хуторок',p:15}],
+  ['10％\nКаши, хлопья,\nсухие завтраки', {n:'Каши, хлопья, сухие завтраки',p:10}],
+  ['10,5%\nБольшие Цитрусы', {n:'Большие Цитрусы',p:10.5}],
+  ['105%\nСоки', null],
+  ['15%\n', null],
+  ['10% 20%\nСоки', null],
+])('разбирает одну выбранную строку Дикси: %s', (text, expected) => {
+  const app = browserContext('js/data.js', 'js/scan.js');
+  expect(app.get('parseDixyRow')(text)).toEqual(expected);
+});
