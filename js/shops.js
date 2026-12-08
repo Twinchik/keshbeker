@@ -1,4 +1,4 @@
-// Кешбекер — Вкладка «Магазины» и карты лояльности.
+// Кешбекер — Вкладка «Супермаркеты» и карты лояльности.
 // Файлы из js/ подключаются в index.html по порядку и делят общие переменные.
 
 /* ---------- магазины ---------- */
@@ -9,7 +9,7 @@ function setView(v){
   $("#viewTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===v));
   $("#cardsView").style.display = v==="cards" ? "contents" : "none";
   $("#shopsView").hidden = v!=="shops";
-  $("#addBtn").innerHTML = v==="cards" ? '<span aria-hidden="true">+</span> Карта' : '<span aria-hidden="true">+</span> Магазин';
+  $("#addBtn").innerHTML = v==="cards" ? '<span aria-hidden="true">+</span> Карта' : '<span aria-hidden="true">+</span> Супермаркет';
   if(v==="shops") renderShops(); else render();
 }
 $("#viewTabs").addEventListener("click",e=>{ const b=e.target.closest("[data-view]"); if(!b) return;
@@ -155,10 +155,10 @@ function renderShops(){
   const all=shopGroups(); const list=all.filter(g=>!q||norm(g.n).includes(q));
   const box=$("#shopList");
   const prod=q?productHTML(raw):"";
-  if(q && prod){ box.innerHTML=prod+(list.length?`<li class="pres-h">Магазины</li>`:"")+list.map(shopItemHTML).join(""); return; }
-  if(q && !list.length){ box.innerHTML=`<li class="empty-s">Не нашёл «${esc(raw.trim())}» ни среди магазинов, ни в любимых товарах. Открой магазин и добавь его в «Любимое». <button type="button" class="btn" data-newshop="" style="margin-top:10px">+ Магазин</button></li>`; return; }
-  if(!all.length){ box.innerHTML=`<li><button type="button" class="empty-s empty-add" data-newshop="">Добавь первый магазин, где у тебя есть их карта: например «Пятёрочка — Х5 Клуб»</button></li>`; return; }
-  if(!list.length){ box.innerHTML=`<li class="empty-s">«${esc($("#shopQ").value)}» не найден. <button type="button" class="btn" data-newshop="${esc($("#shopQ").value)}" style="margin-top:10px">Добавить магазин</button></li>`; return; }
+  if(q && prod){ box.innerHTML=prod+(list.length?`<li class="pres-h">Супермаркеты</li>`:"")+list.map(shopItemHTML).join(""); return; }
+  if(q && !list.length){ box.innerHTML=`<li class="empty-s">Не нашёл «${esc(raw.trim())}» ни среди магазинов, ни в любимых товарах. Открой магазин и добавь его в «Любимое». <button type="button" class="btn" data-newshop="" style="margin-top:10px">+ Супермаркет</button></li>`; return; }
+  if(!all.length){ box.innerHTML=`<li><button type="button" class="empty-s empty-add" data-newshop="">Добавь первый супермаркет, где у тебя есть их карта: например «Пятёрочка — Х5 Клуб»</button></li>`; return; }
+  if(!list.length){ box.innerHTML=`<li class="empty-s">«${esc($("#shopQ").value)}» не найден. <button type="button" class="btn" data-newshop="${esc($("#shopQ").value)}" style="margin-top:10px">Добавить супермаркет</button></li>`; return; }
   box.innerHTML=list.map(shopItemHTML).join("");
 }
 function shopItemHTML(g){
@@ -208,9 +208,9 @@ function openShop(name="", isNew){
   const ld=looseDoc(); const cur=(ld.shops||[]).find(x=>norm(x.n)===norm(name||"")) || null;
   if(isNew===undefined) isNew=!cur;
   const s=document.createElement("div"); s.className="scrim"; s.id="scrim";
-  s.innerHTML=`<form class="sheet" id="shForm" autocomplete="off" role="dialog" aria-modal="true" aria-label="Магазин">
-    <h3>${isNew?"Новый магазин":"Изменить магазин"}</h3>
-    <div class="fl"><label for="shName">Магазин</label><input class="in" id="shName" required maxlength="40" list="shopNames" placeholder="Пятёрочка"></div>
+  s.innerHTML=`<form class="sheet" id="shForm" autocomplete="off" role="dialog" aria-modal="true" aria-label="Супермаркет">
+    <h3>${isNew?"Новый супермаркет":"Изменить супермаркет"}</h3>
+    <div class="fl"><label for="shName">Супермаркет</label><input class="in" id="shName" required maxlength="40" list="shopNames" placeholder="Пятёрочка"></div>
     <datalist id="shopNames">${MERCHANTS.map(([n])=>`<option value="${esc(n[0])}">`).join("")}</datalist>
     <div class="fl"><span class="lab">Фото карты магазина</span>
       <div class="ph"><div class="lprev ph-shop" id="shPrev" aria-hidden="true"><span class="lc-prog" id="shPrevName"></span><span class="lc-p" id="shPrevP"></span></div>
@@ -222,6 +222,8 @@ function openShop(name="", isNew){
       <div class="sw" id="shSw"><button type="button" class="sw-auto" data-st="" style="--c-bg:${shopGradient(name||"магазин")}" aria-label="Цвет по названию магазина"></button>${Object.entries(STYLES).map(([k,v])=>`<button type="button" data-st="${k}" style="${styleVars(k)}" aria-label="${v.name}"></button>`).join("")}<button type="button" class="sw-own" id="shOwn" aria-label="Свой цвет"></button></div></div>
     <div class="fl"><label for="shP">Кешбек за использование карты магазина в %</label><input class="in" id="shP" inputmode="decimal" placeholder="Например, 5"></div>
     <div class="fl" id="shFavBox"><span class="lab lab-h">Любимое на ${esc(monthOnly(nowMonth()))}${qhelp("Любимое","Любимые категории и товары, которые ты выбрал в приложении магазина на этот месяц.")}</span>
+      <label class="btn scan-btn" id="shScan" for="shScanIn"><i class="scan-bar" aria-hidden="true"></i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 10h8M8 14h5"/></svg><span class="scan-t">Заполнить по скриншоту</span><input class="vh" id="shScanIn" type="file" accept="image/*"></label>
+      <p class="scan-note" id="shScanNote" role="status" hidden></p>
       <span class="sublab">Любимые категории</span><div class="favrows" id="shCats"></div>
       <button type="button" class="btn ghost addrow" data-add="cats">+ Категория</button>
       <span class="sublab">Любимые товары</span><div class="favrows" id="shGoods"></div>
@@ -264,6 +266,7 @@ function openShop(name="", isNew){
     const a=e.target.closest("[data-add]"); if(a){ syncFav(); fav[a.dataset.add].push({n:"",p:""}); drawFav(); const rows=(a.dataset.add==="cats"?$("#shCats"):$("#shGoods")).querySelectorAll("[data-f=n]"); rows[rows.length-1]?.focus(); return; }
     const rm=e.target.closest("[data-rm]"); if(rm){ syncFav(); const r=rm.closest(".erow"); fav[r.dataset.k].splice(+r.dataset.i,1); drawFav(); } });
   drawFav();
+  wireDixyScan(s,nameEl,fav,syncFav,drawFav,nm,drawPrev);
   nameEl.value=cur?cur.n:(name||""); $("#shP").value=cur&&cur.p!=null?String(cur.p).replace(".",","):"";
   drawPrev();
   nameEl.addEventListener("input",drawPrev);
@@ -318,4 +321,36 @@ function openBankOffer(name, cardId){
   const write=async shops=>{ const u={...card, shops, updatedAt:Date.now()}; putCard(u); renderShops(); render(); await store.save(u); };
   $("#boDel").onclick=async()=>{ close(); await write((card.shops||[]).filter(x=>x!==cur)); };
   $("#boForm").onsubmit=async e=>{ e.preventDefault(); const p=cleanP($("#boP").value); close(); await write((card.shops||[]).map(x=>x===cur?{...x,p}:x)); };
+}
+
+// Импорт только в черновик редактора: пользователь проверяет строки и нажимает «Сохранить».
+function wireDixyScan(s, nameEl, fav, syncFav, drawFav, nm, drawPrev){
+  const button=s.querySelector("#shScan"), input=s.querySelector("#shScanIn"), message=s.querySelector("#shScanNote"), label=button.querySelector(".scan-t"), initial=label.textContent;
+  const note=(text,bad=false)=>{ message.hidden=!text; message.textContent=text; message.classList.toggle("bad",bad); };
+  input.onchange=async e=>{
+    const f=e.target.files?.[0]; e.target.value="";
+    if(!f || input.disabled) return;
+    if(nameEl.value.trim() && norm(nameEl.value)!=="дикси"){ note("Пока распознавание поддерживает скриншоты любимых категорий Дикси.",true); return; }
+    input.disabled=true; button.classList.add("busy"); note("");
+    let result=null;
+    try{
+      result=await scanDixyCashback(f,(stage,p)=>{
+        if(!s.isConnected) return;
+        label.textContent=stage==="read"?"Читаю скриншот… "+Math.round(p*100)+"%":"Готовлю распознавание…";
+        button.style.setProperty("--pr",Math.round((stage==="read" ? .3+p*.7 : .3*p)*100)+"%");
+      });
+    }catch{ /* Ошибка показывается в редакторе. */ }
+    if(!s.isConnected) return;
+    input.disabled=false; button.classList.remove("busy"); label.textContent=initial; button.style.removeProperty("--pr");
+    if(!result?.items.length){ note("Не удалось прочитать выбранные категории. Нужен скриншот Дикси с зелёными галочками и процентами.",true); return; }
+    if(nameEl.value.trim() && norm(nameEl.value)!=="дикси"){ note("Название изменилось. Выбери Дикси и повтори импорт.",true); return; }
+    if(!nameEl.value.trim()){ nameEl.value="Дикси"; drawPrev(); }
+    syncFav();
+    for(const item of result.items){
+      const existing=fav.cats.find(r=>norm(r.n)===norm(item.n));
+      if(existing) existing.p=item.p; else fav.cats.push({n:item.n,p:item.p});
+    }
+    drawFav();
+    note("Прочитано: "+result.items.length+" из "+result.detected+" отмеченных строк. Проверь названия, проценты и что скриншот за "+monthOnly(nm)+". Нажми «Сохранить»; прежние категории не удалены.",result.items.length!==result.detected);
+  };
 }
