@@ -12,11 +12,11 @@
     {"name":"s.onerror","type":"arrow","file":"js/scan.js","start":13,"end":13,"signature":"s.onerror()","description":"","tests":[]},
     {"name":"ocrGetWorker","type":"function","file":"js/scan.js","start":17,"end":25,"signature":"async ocrGetWorker()","description":"","tests":[]},
     {"name":"logger","type":"arrow","file":"js/scan.js","start":22,"end":22,"signature":"logger(m)","description":"","tests":[]},
-    {"name":"ocrImage","type":"function","file":"js/scan.js","start":27,"end":39,"signature":"async ocrImage(file)","description":"","tests":[]},
+    {"name":"ocrImage","type":"function","file":"js/scan.js","start":27,"end":39,"signature":"async ocrImage(file, grayscale = …)","description":"","tests":[]},
     {"name":"i.onload","type":"arrow","file":"js/scan.js","start":30,"end":30,"signature":"i.onload()","description":"","tests":[]},
     {"name":"scanCashback","type":"function","file":"js/scan.js","start":41,"end":52,"signature":"async scanCashback(file, onStep)","description":"","tests":[]},
     {"name":"ocrProgress","type":"arrow","file":"js/scan.js","start":42,"end":45,"signature":"ocrProgress(m)","description":"","tests":[]},
-    {"name":"layoutText","type":"function","file":"js/scan.js","start":66,"end":104,"signature":"layoutText(lines, W)","description":"","tests":[]},
+    {"name":"layoutText","type":"function","file":"js/scan.js","start":66,"end":104,"signature":"layoutText(lines, W)","description":"","tests":["tests/unit/scan.test.mjs"]},
     {"name":"H","type":"arrow","file":"js/scan.js","start":76,"end":76,"signature":"H(r)","description":"","tests":[]},
     {"name":"isPct","type":"arrow","file":"js/scan.js","start":77,"end":77,"signature":"isPct(s)","description":"","tests":[]},
     {"name":"isTile","type":"arrow","file":"js/scan.js","start":78,"end":78,"signature":"isTile(r)","description":"","tests":[]},
@@ -27,6 +27,11 @@
     {"name":"junk","type":"arrow","file":"js/scan.js","start":116,"end":116,"signature":"junk(w)","description":"","tests":[]},
     {"name":"clean","type":"arrow","file":"js/scan.js","start":117,"end":125,"signature":"clean(s)","description":"","tests":[]},
     {"name":"parseCashback","type":"export","file":"js/scan.js","start":166,"end":166,"signature":"export parseCashback","description":"","tests":[]},
-    {"name":"layoutText","type":"export","file":"js/scan.js","start":166,"end":166,"signature":"export layoutText","description":"","tests":[]}
+    {"name":"layoutText","type":"export","file":"js/scan.js","start":166,"end":166,"signature":"export layoutText","description":"","tests":[]},
+    {"name":"selectedDixyRows","type":"function","file":"js/scan.js","start":170,"end":194,"signature":"selectedDixyRows(image)","description":"","tests":["tests/unit/scan.test.mjs"]},
+    {"name":"finish","type":"function","file":"js/scan.js","start":174,"end":179,"signature":"finish()","description":"","tests":[]},
+    {"name":"prepareDixyCrop","type":"function","file":"js/scan.js","start":197,"end":217,"signature":"prepareDixyCrop(img, y)","description":"","tests":[]},
+    {"name":"parseDixyRow","type":"function","file":"js/scan.js","start":219,"end":226,"signature":"parseDixyRow(text)","description":"","tests":["tests/unit/scan.test.mjs"]},
+    {"name":"scanDixyCashback","type":"function","file":"js/scan.js","start":228,"end":242,"signature":"async scanDixyCashback(file, onStep)","description":"","tests":[]}
   ]
 }

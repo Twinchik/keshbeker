@@ -57,3 +57,29 @@ test('гость добавляет карты, ищет лучший кешбе
   }
   expect(errors).toEqual([]);
 });
+
+test('гость импортирует выбранные категории Дикси, проверяет их и сохраняет', async ({page}) => {
+  await page.addInitScript(() => {
+    for (const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Продолжить без входа'}).click();
+  await page.getByRole('tab',{name:'Супермаркеты'}).click();
+  await page.locator('#addBtn').click();
+  await page.locator('#shName').fill('Дикси');
+  await page.evaluate(() => {
+    window.scanDixyCashback=async()=>({detected:2,items:[{n:'Хуторок',p:15},{n:'Соки',p:10}]});
+  });
+  await page.locator('#shScanIn').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from('synthetic')});
+  await expect(page.locator('#shCats [data-f=n]')).toHaveCount(2);
+  await expect(page.locator('#shCats [data-f=n]').first()).toHaveValue('Хуторок');
+  await expect(page.locator('#shCats [data-f=p]').first()).toHaveValue('15');
+  await expect(page.locator('#shScanNote')).toContainText('Прочитано: 2 из 2');
+  await page.getByRole('button',{name:'Сохранить',exact:true}).click();
+  await expect(page.locator('#shForm')).toBeHidden();
+  await page.reload();
+  await page.getByRole('tab',{name:'Супермаркеты'}).click();
+  await page.locator('.lcard[data-edit-shop="Дикси"]').click();
+  await expect(page.locator('#shCats [data-f=n]')).toHaveCount(2);
+  await expect(page.locator('#shCats [data-f=n]').last()).toHaveValue('Соки');
+});
