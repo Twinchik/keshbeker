@@ -68,6 +68,13 @@ test('гость импортирует выбранные категории Д
   await page.locator('#addBtn').click();
   await page.locator('#shName').fill('Дикси');
   await page.evaluate(() => {
+    window.scanDixyCashback=async()=>({detected:0,items:[]});
+  });
+  const scanInput=page.locator('#shScanIn');
+  await scanInput.setInputFiles({name:'unrelated.png',mimeType:'image/png',buffer:Buffer.from('synthetic unrelated')});
+  await expect(page.locator('#shScanNote')).toHaveText('Не удалось найти категории кешбэка супермаркета. Попробуйте загрузить другой скриншот.');
+  await expect(scanInput).toBeEnabled();
+  await page.evaluate(() => {
     window.scanDixyCashback=async()=>({detected:2,items:[{n:'Хуторок',p:15},{n:'Соки',p:10}]});
   });
   await page.locator('#shScanIn').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from('synthetic')});

@@ -342,7 +342,7 @@ function wireDixyScan(s, nameEl, fav, syncFav, drawFav, nm, drawPrev){
     }catch{ /* Ошибка показывается в редакторе. */ }
     if(!s.isConnected) return;
     input.disabled=false; button.classList.remove("busy"); label.textContent=initial; button.style.removeProperty("--pr");
-    if(!result?.items.length){ note("Не удалось прочитать выбранные категории. Нужен скриншот Дикси с зелёными галочками и процентами.",true); return; }
+    if(!result?.items.length){ note("Не удалось найти категории кешбэка супермаркета. Попробуйте загрузить другой скриншот.",true); return; }
     if(nameEl.value.trim() && norm(nameEl.value)!=="дикси"){ note("Название изменилось. Выбери Дикси и повтори импорт.",true); return; }
     if(!nameEl.value.trim()){ nameEl.value="Дикси"; drawPrev(); }
     syncFav();
