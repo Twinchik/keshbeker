@@ -32,6 +32,12 @@
     {"name":"finish","type":"function","file":"js/scan.js","start":174,"end":179,"signature":"finish()","description":"","tests":[]},
     {"name":"prepareDixyCrop","type":"function","file":"js/scan.js","start":197,"end":217,"signature":"prepareDixyCrop(img, y)","description":"","tests":[]},
     {"name":"parseDixyRow","type":"function","file":"js/scan.js","start":219,"end":226,"signature":"parseDixyRow(text)","description":"","tests":["tests/unit/scan.test.mjs"]},
-    {"name":"scanDixyCashback","type":"function","file":"js/scan.js","start":228,"end":242,"signature":"async scanDixyCashback(file, onStep)","description":"","tests":[]}
+    {"name":"scanDixyCashback","type":"function","file":"js/scan.js","start":228,"end":242,"signature":"async scanDixyCashback(file, onStep)","description":"","tests":[]},
+    {"name":"x5Badges","type":"function","file":"js/scan.js","start":245,"end":269,"signature":"x5Badges(image)","description":"","tests":["tests/unit/scan.test.mjs"]},
+    {"name":"finish","type":"function","file":"js/scan.js","start":249,"end":254,"signature":"finish()","description":"","tests":[]},
+    {"name":"x5Section","type":"function","file":"js/scan.js","start":272,"end":280,"signature":"x5Section(lines, offset, height)","description":"","tests":["tests/unit/scan.test.mjs"]},
+    {"name":"x5Crop","type":"function","file":"js/scan.js","start":282,"end":295,"signature":"x5Crop(img, x0, y0, x1, y1, rate = …)","description":"","tests":[]},
+    {"name":"parseX5Row","type":"function","file":"js/scan.js","start":297,"end":305,"signature":"parseX5Row(nameText, rateText)","description":"","tests":["tests/unit/scan.test.mjs"]},
+    {"name":"scanX5Cashback","type":"function","file":"js/scan.js","start":307,"end":327,"signature":"async scanX5Cashback(file, onStep)","description":"","tests":[]}
   ]
 }
