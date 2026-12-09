@@ -346,12 +346,14 @@ function wireShopScan(s, nameEl, fav, syncFav, drawFav, nm){
     input.disabled=false; button.classList.remove("busy"); label.textContent=initial; button.style.removeProperty("--pr");
     if(!result?.items.length){ note("Не удалось найти категории кешбэка супермаркета. Попробуйте загрузить другой скриншот.",true); return; }
     if(norm(loyaltyFor(nameEl.value)?.canon||nameEl.value)!==market){ note("Название изменилось. Повтори импорт для выбранного супермаркета.",true); return; }
-    syncFav();
+    syncFav(); // сохранить отдельно введённые любимые товары
+    // Успешный скриншот заменяет весь черновик любимых категорий.
+    fav.cats=[];
     for(const item of result.items){
       const existing=fav.cats.find(r=>norm(r.n)===norm(item.n));
       if(existing) existing.p=item.p; else fav.cats.push({n:item.n,p:item.p});
     }
     drawFav();
-    note("Прочитано: "+result.items.length+" из "+result.detected+" отмеченных строк. Проверь названия, проценты и что скриншот за "+monthOnly(nm)+". Нажми «Сохранить»; прежние категории не удалены.",result.items.length!==result.detected);
+    note("Прочитано: "+result.items.length+" из "+result.detected+" отмеченных строк. Проверь названия, проценты и что скриншот за "+monthOnly(nm)+". Нажми «Сохранить»; прежние категории заменены.",result.items.length!==result.detected);
   };
 }

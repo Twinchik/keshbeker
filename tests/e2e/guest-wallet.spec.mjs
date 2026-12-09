@@ -119,3 +119,73 @@ test('гость сохраняет категории X5 именно в выб
     await page.locator('#shCancel').click();
   }
 });
+
+test('повторный импорт заменяет категории супермаркета, но не любимые товары', async ({page})=>{
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Продолжить без входа'}).click();
+  await page.getByRole('tab',{name:'Супермаркеты'}).click();
+  await page.locator('#addBtn').click();
+  await page.locator('#shName').fill('Пятёрочка');
+  await page.locator('[data-add=goods]').click();
+  await page.locator('#shGoods [data-f=n]').fill('Учебное молоко');
+  await page.locator('#shGoods [data-f=p]').fill('5');
+  for(const [items,expected] of [
+    [[{n:'Рыба',p:18},{n:'Соки',p:14}],['Рыба','Соки']],
+    [[{n:'Сметана',p:20},{n:'Шоколад',p:20}],['Сметана','Шоколад']],
+    [[],['Сметана','Шоколад']],
+  ]){
+    await page.evaluate(items=>{ window.scanX5Cashback=async()=>({detected:items.length,items}); },items);
+    await page.locator('#shScanIn').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from('synthetic')});
+    await expect(page.locator('#shScanNote')).toContainText(items.length?'Прочитано:':'Не удалось найти');
+    await expect(page.locator('#shCats [data-f=n]')).toHaveCount(expected.length);
+    for(let i=0;i<expected.length;i++) await expect(page.locator('#shCats [data-f=n]').nth(i)).toHaveValue(expected[i]);
+    await expect(page.locator('#shGoods [data-f=n]')).toHaveValue('Учебное молоко');
+  }
+  await page.getByRole('button',{name:'Сохранить',exact:true}).click();
+  await page.reload();
+  await page.getByRole('tab',{name:'Супермаркеты'}).click();
+  await page.locator('.lcard[data-edit-shop="Пятёрочка"]').click();
+  await expect(page.locator('#shCats [data-f=n]')).toHaveCount(2);
+  await expect(page.locator('#shCats [data-f=n]').first()).toHaveValue('Сметана');
+  await expect(page.locator('#shCats [data-f=n]').last()).toHaveValue('Шоколад');
+  await expect(page.locator('#shGoods [data-f=n]')).toHaveValue('Учебное молоко');
+  // Неподтверждённый импорт не меняет сохранённые данные.
+  await page.evaluate(()=>{window.scanX5Cashback=async()=>({detected:1,items:[{n:'Рыба',p:18}]});});
+  await page.locator('#shScanIn').setInputFiles({name:'synthetic-cancel.png',mimeType:'image/png',buffer:Buffer.from('synthetic')});
+  await expect(page.locator('#shCats [data-f=n]')).toHaveCount(1);
+  await expect(page.locator('#shCats [data-f=n]')).toHaveValue('Рыба');
+  await page.locator('#shCancel').click();
+  await page.locator('.lcard[data-edit-shop="Пятёрочка"]').click();
+  await expect(page.locator('#shCats [data-f=n]')).toHaveCount(2);
+  await expect(page.locator('#shCats [data-f=n]').first()).toHaveValue('Сметана');
+});
+
+test('повторный импорт банка заменяет только категории целевого месяца', async ({page})=>{
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Продолжить без входа'}).click();
+  await page.locator('#addBtn').click();
+  await page.locator('#edBank').fill('Учебный банк');
+  for(const [items,base,month,expected] of [
+    [[{n:'Такси',p:15}],2,10,['Такси','Всё остальное']],
+    [[{n:'Аптеки',p:7}],null,10,['Аптеки']],
+    [[],null,10,['Аптеки']],
+    [[{n:'Кино',p:10}],null,11,['Кино']],
+  ]){
+    await page.evaluate(({items,base,month})=>{window.scanCashback=async()=>({items,base,month,bank:''});},{items,base,month});
+    await page.locator('#edScanIn').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from('synthetic')});
+    await expect(page.locator('#edScanNote')).toContainText(items.length?'Нашёл':'Не нашёл');
+    await expect(page.locator('#edRows [data-f=n]')).toHaveCount(expected.length);
+    for(let i=0;i<expected.length;i++) await expect(page.locator('#edRows [data-f=n]').nth(i)).toHaveValue(expected[i]);
+  }
+  await page.locator('#edSeg [data-tab=cur]').click();
+  await expect(page.locator('#edRows [data-f=n]')).toHaveCount(1);
+  await expect(page.locator('#edRows [data-f=n]')).toHaveValue('Аптеки');
+  await page.locator('#edSeg [data-tab=next]').click();
+  await expect(page.locator('#edRows [data-f=n]')).toHaveValue('Кино');
+});
