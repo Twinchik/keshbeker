@@ -266,7 +266,7 @@ function openShop(name="", isNew){
     const a=e.target.closest("[data-add]"); if(a){ syncFav(); fav[a.dataset.add].push({n:"",p:""}); drawFav(); const rows=(a.dataset.add==="cats"?$("#shCats"):$("#shGoods")).querySelectorAll("[data-f=n]"); rows[rows.length-1]?.focus(); return; }
     const rm=e.target.closest("[data-rm]"); if(rm){ syncFav(); const r=rm.closest(".erow"); fav[r.dataset.k].splice(+r.dataset.i,1); drawFav(); } });
   drawFav();
-  wireDixyScan(s,nameEl,fav,syncFav,drawFav,nm,drawPrev);
+  wireShopScan(s,nameEl,fav,syncFav,drawFav,nm);
   nameEl.value=cur?cur.n:(name||""); $("#shP").value=cur&&cur.p!=null?String(cur.p).replace(".",","):"";
   drawPrev();
   nameEl.addEventListener("input",drawPrev);
@@ -324,17 +324,19 @@ function openBankOffer(name, cardId){
 }
 
 // Импорт только в черновик редактора: пользователь проверяет строки и нажимает «Сохранить».
-function wireDixyScan(s, nameEl, fav, syncFav, drawFav, nm, drawPrev){
+function wireShopScan(s, nameEl, fav, syncFav, drawFav, nm){
   const button=s.querySelector("#shScan"), input=s.querySelector("#shScanIn"), message=s.querySelector("#shScanNote"), label=button.querySelector(".scan-t"), initial=label.textContent;
   const note=(text,bad=false)=>{ message.hidden=!text; message.textContent=text; message.classList.toggle("bad",bad); };
   input.onchange=async e=>{
     const f=e.target.files?.[0]; e.target.value="";
     if(!f || input.disabled) return;
-    if(nameEl.value.trim() && norm(nameEl.value)!=="дикси"){ note("Пока распознавание поддерживает скриншоты любимых категорий Дикси.",true); return; }
+    const market=norm(loyaltyFor(nameEl.value)?.canon||nameEl.value);
+    const isX5=["пятерочка","перекресток"].includes(market);
+    if(!isX5 && market!=="дикси"){ note("Выбери Дикси, Пятёрочку или Перекрёсток перед загрузкой скриншота.",true); return; }
     input.disabled=true; button.classList.add("busy"); note("");
     let result=null;
     try{
-      result=await scanDixyCashback(f,(stage,p)=>{
+      result=await (isX5?scanX5Cashback:scanDixyCashback)(f,(stage,p)=>{
         if(!s.isConnected) return;
         label.textContent=stage==="read"?"Читаю скриншот… "+Math.round(p*100)+"%":"Готовлю распознавание…";
         button.style.setProperty("--pr",Math.round((stage==="read" ? .3+p*.7 : .3*p)*100)+"%");
@@ -343,8 +345,7 @@ function wireDixyScan(s, nameEl, fav, syncFav, drawFav, nm, drawPrev){
     if(!s.isConnected) return;
     input.disabled=false; button.classList.remove("busy"); label.textContent=initial; button.style.removeProperty("--pr");
     if(!result?.items.length){ note("Не удалось найти категории кешбэка супермаркета. Попробуйте загрузить другой скриншот.",true); return; }
-    if(nameEl.value.trim() && norm(nameEl.value)!=="дикси"){ note("Название изменилось. Выбери Дикси и повтори импорт.",true); return; }
-    if(!nameEl.value.trim()){ nameEl.value="Дикси"; drawPrev(); }
+    if(norm(loyaltyFor(nameEl.value)?.canon||nameEl.value)!==market){ note("Название изменилось. Повтори импорт для выбранного супермаркета.",true); return; }
     syncFav();
     for(const item of result.items){
       const existing=fav.cats.find(r=>norm(r.n)===norm(item.n));
