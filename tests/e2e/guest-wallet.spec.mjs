@@ -189,3 +189,46 @@ test('повторный импорт банка заменяет только �
   await page.locator('#edSeg [data-tab=next]').click();
   await expect(page.locator('#edRows [data-f=n]')).toHaveValue('Кино');
 });
+
+test('кошелёк открывает и задвигает карту за 800 мс, сохраняя слой и порядок', async ({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Продолжить без входа'}).click();
+  for(const bank of ['Учебный банк А','Учебный банк Б','Учебный банк В']){
+    await page.locator('#addBtn').click();
+    await page.locator('#edBank').fill(bank);
+    await page.locator('#edN0').fill('Аптеки');
+    await page.locator('#edP0').fill('5');
+    await page.getByRole('button',{name:'Сохранить',exact:true}).click();
+    await expect(page.locator('#edForm')).toBeHidden();
+  }
+  const result=await page.evaluate(()=>{
+    const elements=[...document.querySelectorAll('#wallet [data-card]')];
+    // Начинаем с закрытой стопки; завершаем движение программно без ожидания таймеров.
+    const active=elements.find(el=>Number(el.style.zIndex)===200);
+    if(active){globalThis.toggleCard(active.dataset.card); for(const el of elements) el._walletMotion?.finish();}
+    const ordered=elements.slice().sort((a,b)=>Number(a.style.zIndex)-Number(b.style.zIndex));
+    const target=ordered[1];
+    globalThis.toggleCard(target.dataset.card);
+    const opening=target._walletMotion;
+    const durations=elements.map(el=>el._walletMotion?.effect.getTiming().duration);
+    const openFrames=opening.effect.getKeyframes().map(k=>k.transform);
+    for(const el of elements) el._walletMotion?.finish();
+    globalThis.toggleCard(target.dataset.card);
+    const closing=target._walletMotion;
+    const returnFrames=closing.effect.getKeyframes().map(k=>k.transform);
+    const layer=Number(target.style.zIndex),front=Number(ordered[2].style.zIndex);
+    const closeDuration=closing.effect.getTiming().duration;
+    for(const el of elements) el._walletMotion?.finish();
+    return {durations,openFrames,returnFrames,layer,front,closeDuration,finalLayers:ordered.map(el=>Number(el.style.zIndex))};
+  });
+  expect(result.durations).toEqual([800,800,800]);
+  expect(result.openFrames.some(t=>t.includes('rotate(-3deg)'))).toBeTruthy();
+  expect(result.returnFrames.some(t=>t.includes('rotate(-1.5deg)'))).toBeTruthy();
+  expect(result.layer).toBeLessThan(result.front);
+  expect(result.closeDuration).toBe(800);
+  expect(result.finalLayers).toEqual([1,2,3]);
+});
