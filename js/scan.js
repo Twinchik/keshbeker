@@ -240,3 +240,88 @@ async function scanDixyCashback(file, onStep){
   onStep?.("read",1);
   return {items, detected:rows.length};
 }
+
+// X5: проценты выбранных категорий находятся в широких зелёных плашках справа.
+function x5Badges(image){
+  const {width:w,height:h,data}=image, rows=[];
+  const left=Math.floor(w*.78),right=Math.ceil(w*.95);
+  let top=-1,bottom=-1,minX=w,maxX=0,count=0;
+  function finish(){
+    if(top<0) return;
+    const dx=maxX-minX+1,dy=bottom-top+1;
+    if(dx>=w*.085 && dx<=w*.18 && dy>=w*.035 && dy<=w*.085 && count>=w*w*.0025) rows.push({left:minX,right:maxX,top,bottom});
+    top=-1; bottom=-1; minX=w; maxX=0; count=0;
+  }
+  for(let y=Math.floor(w*.22);y<h;y++){
+    let hits=0,lo=w,hi=0;
+    for(let x=left;x<right;x++){
+      const i=(y*w+x)*4,r=data[i],g=data[i+1],b=data[i+2];
+      if(g>=105 && g-r>=35 && g-b>=35 && r<=135 && b<=145){ hits++; lo=Math.min(lo,x); hi=Math.max(hi,x); }
+    }
+    if(hits>=w*.035){
+      if(top>=0 && y-bottom>Math.max(2,Math.floor(w*.003))) finish();
+      if(top<0) top=y;
+      bottom=y; minX=Math.min(minX,lo); maxX=Math.max(maxX,hi); count+=hits;
+    }
+  }
+  finish();
+  return rows;
+}
+
+// Заголовки ограничивают импорт текущим экраном, а не предложениями других магазинов.
+function x5Section(lines,offset,height){
+  let start=null,end=height;
+  for(const line of lines||[]){
+    const text=String(line.text||"").replace(/\s+/g," ").trim();
+    if(/любимые\s+категори[ия]/iu.test(text) && line.bbox) start=offset+line.bbox.y1;
+    if(/в\s+других\s+магазин|дополнительный\s*кешб/iu.test(text) && line.bbox) end=Math.min(end,offset+line.bbox.y0);
+  }
+  return start!=null && start<end ? {start,end} : null;
+}
+
+function x5Crop(img,x0,y0,x1,y1,rate=false){
+  x0=Math.max(0,Math.floor(x0)); y0=Math.max(0,Math.floor(y0));
+  x1=Math.min(img.width,Math.ceil(x1)); y1=Math.min(img.height,Math.ceil(y1));
+  const pad=rate?12:0,cv=document.createElement("canvas");
+  cv.width=Math.max(1,x1-x0)+pad*2; cv.height=Math.max(1,y1-y0)+pad*2;
+  const g=cv.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,cv.width,cv.height);
+  g.drawImage(img,x0,y0,x1-x0,y1-y0,pad,pad,x1-x0,y1-y0);
+  if(rate){
+    const d=g.getImageData(pad,pad,x1-x0,y1-y0),a=d.data;
+    for(let i=0;i<a.length;i+=4){ const v=a[i]>170?0:255; a[i]=a[i+1]=a[i+2]=v; }
+    g.putImageData(d,pad,pad);
+  }
+  return cv;
+}
+
+function parseX5Row(nameText,rateText){
+  const rates=[...String(rateText||"").matchAll(/(\d+(?:[.,]\d+)?)\s*[%％]/g)];
+  if(rates.length!==1) return null;
+  const p=Number(rates[0][1].replace(",","."));
+  let n=String(nameText||"").replace(/\s+/g," ").trim().replace(/^[^\p{L}\d]+/u,"").replace(/\s+и\s+на\s+товары\s+со\s+скидкой.*$/iu,"").trim();
+  if(/секретная\s+категория|раскрутите|в\s+других\s+магазин|дополнительный\s+кешб/iu.test(n)) return null;
+  if(/^новый\s+год\s+вкуснее\s+с\s+шоколадом[!.\s]*$/iu.test(n)) n="Шоколад";
+  return p>0 && p<=100 && /\p{L}{2}/u.test(n) ? {n,p} : null;
+}
+
+async function scanX5Cashback(file,onStep){
+  onStep?.("load",0);
+  const img=await ocrImage(file,false),w=img.width;
+  const badges=x5Badges(img.getContext("2d").getImageData(0,0,w,img.height));
+  if(!badges.length) return {items:[],detected:0};
+  const worker=await ocrGetWorker(),offset=Math.floor(w*.12);
+  const overview=await worker.recognize(x5Crop(img,w*.03,offset,w*.78,img.height-w*.13));
+  const section=x5Section(overview.data.lines,offset,img.height);
+  if(!section) return {items:[],detected:0};
+  const rows=badges.filter(b=>b.top>=section.start && b.bottom<section.end),items=[];
+  for(let i=0;i<rows.length;i++){
+    onStep?.("read",i/rows.length);
+    const b=rows[i],y=(b.top+b.bottom)/2,dx=b.right-b.left,dy=b.bottom-b.top;
+    const name=await worker.recognize(x5Crop(img,w*.17,y-w*.06,b.left-w*.012,y+w*.052));
+    const rate=await worker.recognize(x5Crop(img,b.left+dx*.32,b.top+dy*.12,b.right-dx*.05,b.bottom-dy*.12,true));
+    const item=parseX5Row(name.data.text,rate.data.text);
+    if(item) items.push(item);
+  }
+  onStep?.("read",1);
+  return {items,detected:rows.length};
+}

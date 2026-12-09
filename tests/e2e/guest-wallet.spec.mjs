@@ -90,3 +90,32 @@ test('гость импортирует выбранные категории Д
   await expect(page.locator('#shCats [data-f=n]')).toHaveCount(2);
   await expect(page.locator('#shCats [data-f=n]').last()).toHaveValue('Соки');
 });
+
+test('гость сохраняет категории X5 именно в выбранном супермаркете', async ({page})=>{
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Продолжить без входа'}).click();
+  await page.getByRole('tab',{name:'Супермаркеты'}).click();
+  for(const [market,category,percent] of [['Пятёрочка','Шоколад',20],['Перекрёсток','Соки и нектары',14]]){
+    await page.locator('#addBtn').click();
+    await page.locator('#shName').fill(market);
+    await page.evaluate(({category,percent})=>{
+      window.scanX5Cashback=async()=>({detected:1,items:[{n:category,p:percent}]});
+    },{category,percent});
+    await page.locator('#shScanIn').setInputFiles({name:'synthetic-x5.png',mimeType:'image/png',buffer:Buffer.from('synthetic')});
+    await expect(page.locator('#shCats [data-f=n]')).toHaveValue(category);
+    await expect(page.locator('#shCats [data-f=p]')).toHaveValue(String(percent));
+    await expect(page.locator('#shName')).toHaveValue(market);
+    await page.getByRole('button',{name:'Сохранить',exact:true}).click();
+    await expect(page.locator('#shForm')).toBeHidden();
+  }
+  await page.reload();
+  await page.getByRole('tab',{name:'Супермаркеты'}).click();
+  for(const [market,category] of [['Пятёрочка','Шоколад'],['Перекрёсток','Соки и нектары']]){
+    await page.locator('.lcard[data-edit-shop="'+market+'"]').click();
+    await expect(page.locator('#shCats [data-f=n]')).toHaveValue(category);
+    await page.locator('#shCancel').click();
+  }
+});
