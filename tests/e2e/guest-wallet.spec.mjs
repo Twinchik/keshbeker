@@ -207,15 +207,16 @@ test('кошелёк открывает и задвигает карту за 80
   const result=await page.evaluate(()=>{
     const elements=[...document.querySelectorAll('#wallet [data-card]')];
     // Начинаем с закрытой стопки; завершаем движение программно без ожидания таймеров.
-    if(typeof selected!=='undefined' && selected){toggleCard(selected); for(const el of elements) el._walletMotion?.finish();}
+    const active=elements.find(el=>Number(el.style.zIndex)===200);
+    if(active){globalThis.toggleCard(active.dataset.card); for(const el of elements) el._walletMotion?.finish();}
     const ordered=elements.slice().sort((a,b)=>Number(a.style.zIndex)-Number(b.style.zIndex));
     const target=ordered[1];
-    toggleCard(target.dataset.card);
+    globalThis.toggleCard(target.dataset.card);
     const opening=target._walletMotion;
     const durations=elements.map(el=>el._walletMotion?.effect.getTiming().duration);
     const openFrames=opening.effect.getKeyframes().map(k=>k.transform);
     for(const el of elements) el._walletMotion?.finish();
-    toggleCard(target.dataset.card);
+    globalThis.toggleCard(target.dataset.card);
     const closing=target._walletMotion;
     const returnFrames=closing.effect.getKeyframes().map(k=>k.transform);
     const layer=Number(target.style.zIndex),front=Number(ordered[2].style.zIndex);
