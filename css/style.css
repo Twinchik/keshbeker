@@ -372,7 +372,7 @@ button,a,label,.card{touch-action:manipulation}
 .answer.none .pct{color:var(--muted)}
 
 /* wallet */
-.wallet{position:relative;transition:height .55s cubic-bezier(.2,.8,.2,1)}
+.wallet{position:relative;transition:height .8s cubic-bezier(.42,0,.25,1)}
 .card{position:absolute;left:0;top:0;width:100%;aspect-ratio:1.586;border-radius:clamp(14px,4.2vw,20px);
   transform-origin:50% 0;transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .3s,filter .3s;cursor:pointer;
   box-shadow:0 0 0 1px var(--card-edge),0 -6px 18px rgba(0,0,0,.18);overflow:hidden;color:var(--c-ink);background:var(--c-bg);

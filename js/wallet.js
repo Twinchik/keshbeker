@@ -173,32 +173,45 @@ function layout(stack=currentStack, animateId=null, back=false){
     rest.forEach((c,j)=>pos[c.id]={y:H+gap+j*step, s:.94, z:j+1});
     wallet.style.height=(rest.length? H+gap+(rest.length-1)*step+peek*.9 : H)+"px";
   }
-  const BACK_MS=550;
-  if(back && !reduce) clipHoldUntil=performance.now()+BACK_MS;
+  const MOTION_MS=800, ease="cubic-bezier(.42,0,.25,1)";
+  const moving=!!animateId && !reduce;
+  if(back && moving) clipHoldUntil=performance.now()+MOTION_MS;
   const holdClip = !selected && performance.now()<clipHoldUntil;
   if(!holdClip) wallet.style.clipPath = selected ? "inset(-400px -80px 0 -80px)" : "none";
   else setTimeout(()=>{ if(!selected && performance.now()>=clipHoldUntil) wallet.style.clipPath="none"; }, clipHoldUntil-performance.now()+20);
-  // возврат в стопку: двигаем карты так же, как при доставании (через animate), а не CSS-переходом —
-  // на айфоне переход стартовал с задержкой, и карта «подвисала», а потом резко возвращалась
-  const from={};
-  if(back && !reduce) wallet.querySelectorAll("[data-card]").forEach(el=>{ from[el.dataset.card]=getComputedStyle(el).transform; });
-  wallet.querySelectorAll("[data-card]").forEach(el=>{
-    const p=pos[el.dataset.card]; if(!p) return;
+  // Снимаем фактические позиции всех карт до записи новых: быстрое повторное нажатие не вызывает скачка.
+  const from={}, elements=wallet.querySelectorAll("[data-card]");
+  if(moving) for(const el of elements){
+    const style=getComputedStyle(el);
+    from[el.dataset.card]={transform:style.transform,z:style.zIndex};
+  }
+  for(const el of elements){
+    const p=pos[el.dataset.card]; if(!p) continue;
     const to=`translateY(${p.y}px) scale(${p.s})`;
-    if(animateId===el.dataset.card && !reduce){
-      const from=getComputedStyle(el).transform;
-      const lift=`translateY(${Math.max(-40, (parseFloat(from.split(",")[5])||0)-70)}px) translateX(8%) rotate(-3deg) scale(1.04)`;
-      el.style.transition="none"; el.style.zIndex=p.z; el.style.transform=to;
-      el.animate([{transform:from==="none"?"none":from},{transform:lift,offset:.42},{transform:to}],{duration:720,easing:"cubic-bezier(.2,.75,.2,1)"}).onfinish=()=>{el.style.transition="";};
-    } else if(back && !reduce && from[el.dataset.card]){
-      const f=from[el.dataset.card];
-      el.getAnimations().forEach(a=>a.cancel());
-      el.style.transition="none"; el.style.zIndex=p.z; el.style.transform=to;
-      el.animate([{transform:f==="none"?"none":f},{transform:to}],{duration:BACK_MS,easing:"cubic-bezier(.2,.8,.2,1)"}).onfinish=()=>{el.style.transition="";};
-    } else {
-      el.style.zIndex=p.z; el.style.transform=to;
+    if(!moving){
+      // render() и ResizeObserver не должны прерывать уже идущую анимацию с той же целью.
+      if(el._walletMotion && el.style.transform===to && el.style.zIndex===String(p.z)) continue;
+      if(el._walletMotion){ el._walletMotion.cancel(); el._walletMotion=null; }
+      el.style.transition=""; el.style.zIndex=p.z; el.style.transform=to; continue;
     }
-  });
+    const f=from[el.dataset.card], initial=f.transform==="none"?"none":f.transform;
+    el.getAnimations().forEach(a=>a.cancel());
+    el.style.transition="none"; el.style.zIndex=p.z; el.style.transform=to;
+    let frames=[{transform:initial},{transform:to}];
+    if(animateId===el.dataset.card){
+      if(back){
+        // Сразу правильный слой: передняя карта естественно перекрывает возвращаемую.
+        frames=[{transform:initial,offset:0},{transform:"translateY(-12px) translateX(8%) rotate(-3deg) scale(1.025)",offset:.28},{transform:`translateY(${p.y*.36}px) translateX(4%) rotate(-1.5deg) scale(1.01)`,offset:.65},{transform:to,offset:1}];
+      }else{
+        const y=f.transform==="none"?0:new DOMMatrixReadOnly(f.transform).m42;
+        const lift=`translateY(${Math.max(-40,y-70)}px) translateX(8%) rotate(-3deg) scale(1.04)`;
+        frames=[{transform:initial,zIndex:f.z,offset:0},{transform:lift,zIndex:f.z,offset:.49},{transform:lift,zIndex:p.z,offset:.50},{transform:to,zIndex:p.z,offset:1}];
+      }
+    }
+    const motion=el.animate(frames,{duration:MOTION_MS,easing:ease});
+    el._walletMotion=motion;
+    motion.onfinish=()=>{ if(el._walletMotion===motion){ el.style.transition=""; el._walletMotion=null; } };
+  }
 }
 
 function renderDetail(){
@@ -309,7 +322,7 @@ function toggleCard(id){
   const prev=selected;
   selected = selected===id ? null : id;
   document.querySelectorAll("[data-card]").forEach(el=>el.classList.toggle("best", false));
-  layout(currentStack, selected?id:null, !selected && !!prev);
+  layout(currentStack, selected?id:prev, !selected && !!prev);
   if(!selected && prev) render(); else renderDetail();
   if(selected) $("#wallet").scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest"});
 }
