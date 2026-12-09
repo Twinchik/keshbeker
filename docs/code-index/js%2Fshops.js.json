@@ -46,8 +46,8 @@
     {"name":"write","type":"arrow","file":"js/shops.js","start":321,"end":321,"signature":"async write(shops)","description":"","tests":[]},
     {"name":"onclick","type":"arrow","file":"js/shops.js","start":322,"end":322,"signature":"async onclick()","description":"","tests":[]},
     {"name":"onsubmit","type":"arrow","file":"js/shops.js","start":323,"end":323,"signature":"async onsubmit(e)","description":"","tests":[]},
-    {"name":"wireShopScan","type":"function","file":"js/shops.js","start":327,"end":357,"signature":"wireShopScan(s, nameEl, fav, syncFav, drawFav, nm)","description":"","tests":[]},
+    {"name":"wireShopScan","type":"function","file":"js/shops.js","start":327,"end":359,"signature":"wireShopScan(s, nameEl, fav, syncFav, drawFav, nm)","description":"","tests":[]},
     {"name":"note","type":"arrow","file":"js/shops.js","start":329,"end":329,"signature":"note(text, bad = …)","description":"","tests":[]},
-    {"name":"input.onchange","type":"arrow","file":"js/shops.js","start":330,"end":356,"signature":"async input.onchange(e)","description":"","tests":[]}
+    {"name":"input.onchange","type":"arrow","file":"js/shops.js","start":330,"end":358,"signature":"async input.onchange(e)","description":"","tests":[]}
   ]
 }

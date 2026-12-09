@@ -111,17 +111,17 @@ function openEditor(card, startTab="cur"){
     const mi=m=>+m.split("-")[1]-1, t = res.month===mi(nm) && res.month!==mi(nowMonth()) ? "next" : res.month===mi(nowMonth()) ? "cur" : tab;
     syncRows();
     if(t!==tab){ tab0=t; $("#edSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t)); applyTab(t,true); }
-    const rows=curRows().filter(r=>String(r.n).trim()), own=rows.filter(r=>!isBase(r.n));
-    let base=rows.filter(r=>isBase(r.n));
-    // в новой карте «Всё остальное 1%» — заготовка; на скриншоте базового кешбека нет — заготовку убираем, чтобы не выдать её за распознанную
-    if(res.base==null && editing.isNew) base=base.filter(r=>!(norm(r.n)===norm("Всё остальное") && Number(String(r.p).replace(",","."))===1));
+    // Успешный импорт заменяет весь черновик целевого месяца, включая старую базовую ставку.
+    // Если базовой ставки на новом скриншоте нет, не переносим её из предыдущего.
+    const own=[], base=[];
+    // Второй месяц, другие карты, оформление и сохранённая запись до подтверждения не меняются.
     for(const it of res.items){ const ex=own.find(r=>norm(r.n)===norm(it.n)); if(ex) ex.p=it.p; else own.push({n:it.n,p:it.p}); }
-    if(res.base!=null){ if(base.length) base[0].p=res.base; else base.push({n:"Всё остальное",p:res.base}); }
+    if(res.base!=null){ base.push({n:"Всё остальное",p:res.base}); }
     if(t==="next"){ editing.next.items=[...own,...base]; editing.next.draft=false; } else editing.items=[...own,...base];
     drawRows();
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches) $("#edRows").querySelectorAll(".erow").forEach((r,i)=>r.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:260,delay:i*45,easing:"cubic-bezier(.2,.9,.3,1)",fill:"backwards"}));
     const n=res.items.length, w=n%10===1&&n%100!==11?"категорию":[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?"категории":"категорий";
-    note(`Нашёл ${n} ${w} — проверь проценты.`+(t==="next"?` Это кешбек на ${monthOnly(nm)}, добавил в «Следующий».`:""));
+    note(`Нашёл ${n} ${w} — прежние категории заменены, проверь проценты.`+(t==="next"?` Это кешбек на ${monthOnly(nm)}, добавил в «Следующий».`:""));
     track("scan_ok",{n}); document.dispatchEvent(new Event("ed-change"));
   };
   $("#edAdd").onclick=()=>{ syncRows(); curRows().push({n:"",p:5}); if(tab==="next") editing.next.draft=false; drawRows(); const ins=$("#edRows").querySelectorAll("input[data-f=n]"); ins[ins.length-1]?.focus(); };
