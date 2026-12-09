@@ -191,6 +191,7 @@ test('повторный импорт банка заменяет только �
 });
 
 test('кошелёк открывает и задвигает карту за 800 мс, сохраняя слой и порядок', async ({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await page.addInitScript(()=>{
     for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
   });
