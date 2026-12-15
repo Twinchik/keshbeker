@@ -117,7 +117,7 @@ test('wallet geometry and computed theme match the PWA with identical input', as
   await page.clock.setFixedTime(new Date(2026, 10, 15, 12));
   await page.addInitScript(() => {
     for (const name of ['guest', 'welcomed', 'guided', 'toured', 'guide-auto']) localStorage.setItem('cashbacker-' + name, '1');
-    localStorage.setItem('cashbacker-guest-cards', JSON.stringify([{ id:'demo', bank:'Учебный банк', style:'blue', items:[{n:'Аптеки',p:7}] }]));
+    localStorage.setItem('cashbacker-local-cards-v1', JSON.stringify([{ id:'demo', bank:'Учебный банк', style:'blue', items:[{n:'Аптеки',p:7}] }]));
   });
   const results = [];
   for (const host of ['web.test', 'native.test']) {
