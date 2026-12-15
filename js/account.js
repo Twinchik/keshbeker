@@ -125,11 +125,11 @@ function openFeedback(){
   const canSend=!!(account.synced && session?.user?.id && sb);
   s.innerHTML=`<form class="sheet ym-hide-content" id="feedbackForm" role="dialog" aria-modal="true" aria-label="Обратная связь">
     <h3>Обратная связь</h3>
-    ${canSend?`<p class="note">Расскажи, что можно улучшить. Сообщение получит команда Кешбекера.</p>
+    ${canSend?`<p class="note">Расскажи, что можно улучшить. Сообщение отправится разработчику в Telegram.</p>
     <div class="fl"><label for="feedbackCategory">Тема</label><select class="in" id="feedbackCategory" required><option value="bug">Ошибка / жалоба</option><option value="idea">Предложение</option><option value="partnership">Партнёрство</option><option value="other">Другое</option></select></div>
     <div class="fl"><label for="feedbackMessage">Сообщение</label><textarea class="in" id="feedbackMessage" rows="5" minlength="5" maxlength="2000" required placeholder="Напиши подробнее…" style="resize:vertical"></textarea></div>
     <div class="fl"><label for="feedbackContact">Контакт для ответа (необязательно)</label><input class="in" id="feedbackContact" maxlength="120" placeholder="Email или Telegram" autocomplete="off"></div>
-    <p class="note">Не указывай пароли, номера карт и платёжные данные. С сообщением сохраняется ID аккаунта.</p>
+    <p class="note">Нажимая «Отправить», ты передаёшь текст и указанный контакт разработчику через Telegram. Не указывай пароли и платёжные данные.</p>
     <p id="feedbackStatus" class="auth-msg" role="status" aria-live="polite"></p>`:`<p class="note">Чтобы отправить обращение, войди или зарегистрируйся. Это защищает обратную связь от спама.</p>`}
     <div class="acts"><div><button type="button" class="btn ghost" id="feedbackBack">Назад</button></div><div>${canSend?`<button type="submit" class="btn primary" id="feedbackSend">Отправить</button>`:`<button type="button" class="btn primary" id="feedbackLogin">Войти</button>`}</div></div></form>`;
   document.body.appendChild(s);
@@ -150,14 +150,14 @@ function openFeedback(){
     if(!account.synced || session?.user?.id!==uid){ status.textContent="Войди снова, чтобы отправить сообщение."; return; }
     send.disabled=true; status.className="auth-msg"; status.textContent="Отправляю…";
     try{
-      const {error}=await sb.from("feedback").insert({category,message,contact:contact||null});
-      if(error) throw error;
+      const {data,error}=await sb.functions.invoke("feedback",{body:{category,message,contact:contact||null}});
+      if(error || data?.ok!==true) throw error||new Error("Delivery failed");
       if(!s.isConnected) return;
       form.reset(); status.className="auth-msg ok"; status.textContent="Спасибо! Сообщение отправлено.";
       send.textContent="Отправлено";
     }catch(error){
       if(!s.isConnected) return;
-      status.className="auth-msg err"; status.textContent=error?.code==="23505"?"Можно отправить одно обращение в минуту. Попробуй чуть позже.":"Не удалось отправить. Проверь интернет и попробуй снова.";
+      status.className="auth-msg err"; status.textContent=error?.context?.status===429?"Можно отправить одно обращение в минуту. Попробуй чуть позже.":"Не удалось отправить. Проверь интернет и попробуй снова.";
       send.disabled=false;
     }
   });

@@ -252,9 +252,9 @@ test('авторизованный пользователь отправляет
   await page.addInitScript(()=>{
     for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
   });
-  await page.route('**/@supabase/supabase-js@**',route=>route.fulfill({
+  await page.route(/\/@supabase\/supabase-js@/,route=>route.fulfill({
     contentType:'application/javascript',
-    body: 'window.feedbackRequests=[]; window.feedbackFail=true; const sess={user:{id:"synthetic-user",email:"test@example.invalid"}}; window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:sess}}),onAuthStateChange:cb=>cb("INITIAL_SESSION",sess)},from:name=>({select:()=>({eq:async()=>({data:[],error:null})}),insert:async row=>{window.feedbackRequests.push({name,row});return {error:window.feedbackFail?{code:"network"}:null};}})})};'
+    body: 'window.feedbackRequests=[]; window.feedbackFail=true; const sess={user:{id:"synthetic-user",email:"test@example.invalid"}}; window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:sess}}),onAuthStateChange:cb=>cb("INITIAL_SESSION",sess)},from:()=>({select:()=>({eq:async()=>({data:[],error:null})})}),functions:{invoke:async (name,{body:row})=>{window.feedbackRequests.push({name,row});return window.feedbackFail?{error:{code:"network"}}:{data:{ok:true},error:null};}}})};'
   }));
   await page.goto('/');
   await expect(page.locator('#gate')).toBeHidden();
