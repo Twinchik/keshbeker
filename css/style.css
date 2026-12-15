@@ -29,7 +29,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 
 /* header */
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;flex-direction:column;gap:2px}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand-title{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px}
+.install-header{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;max-width:100%;padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.install-header svg{flex:none}
+@media (max-width:360px){.top{gap:6px}.top .brand h1{font-size:19px}}
 .brand h1{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.01em;margin:0;line-height:1.1}
 .brand span{color:var(--muted);font-size:13px}
 /* кнопки в стиле Liquid Glass (как в iOS 26): стекло размывает и насыщает то, что под ним, по кромке — блик
@@ -57,7 +61,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .btn.danger.armed::before{background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 55%);box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.6),inset -1px -1.5px 1px -.5px rgba(255,255,255,.2)}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}.btn.down{scale:1}}
 
-.hdr-r{display:flex;align-items:center;gap:8px}
+.hdr-r{display:flex;align-items:center;gap:8px;flex:none}
 .avatar{width:38px;height:38px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);padding:0;overflow:hidden;background:var(--surface-2);flex:none}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .avatar.big{width:64px;height:64px;cursor:default;display:grid;place-items:center;font-size:26px}
