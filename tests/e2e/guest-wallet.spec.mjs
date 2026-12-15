@@ -294,3 +294,61 @@ test('переносит локальный кеш активного веб-а�
   await page.reload();await expect(page.locator('#wallet')).toContainText('Сохранённый банк');
   expect(authRequests).toEqual([]);
 });
+
+test('установка видна рядом с названием, инструкция работает на iPhone и узком экране',async({page})=>{
+  await page.setViewportSize({width:320,height:700});
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'userAgent',{configurable:true,value:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) Safari/605.1'});
+    for(const key of ['welcomed','guided','toured','guide-auto'])localStorage.setItem('cashbacker-'+key,'1');
+  });
+  await page.goto('/');
+  const button=page.locator('.brand-title #headerInstall');
+  await expect(button).toBeVisible();
+  const bounds=await page.locator('.top').evaluate(el=>({brand:el.querySelector('.brand').getBoundingClientRect().right,actions:el.querySelector('.hdr-r').getBoundingClientRect().left}));
+  expect(bounds.brand).toBeLessThanOrEqual(bounds.actions);
+  await button.click();
+  const dialog=page.getByRole('dialog',{name:'Установить приложение'});
+  await expect(dialog).toContainText('На экран Домой');
+  await dialog.getByRole('button',{name:'Понятно'}).click();
+  await expect(dialog).toBeHidden();
+});
+
+test('без системного диалога установки есть инструкция, после установки кнопка скрыта',async({page})=>{
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto'])localStorage.setItem('cashbacker-'+key,'1');
+  });
+  await page.goto('/');
+  await page.evaluate(()=>{installPrompt=null;});
+  await page.locator('#headerInstall').click();
+  await expect(page.getByRole('dialog',{name:'Установить приложение'})).toContainText('Chrome');
+  await page.getByRole('button',{name:'Понятно'}).click();
+  await page.evaluate(()=>{dispatchEvent(new Event('appinstalled'));});
+  await expect(page.locator('#headerInstall')).toBeHidden();
+  await page.locator('#acctBtn').click();
+  await expect(page.locator('.acct-sheet [data-install]')).toBeHidden();
+});
+
+test('в установленном PWA кнопка установки скрыта с первого запуска',async({page})=>{
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'standalone',{configurable:true,value:true});
+    for(const key of ['welcomed','guided','toured','guide-auto'])localStorage.setItem('cashbacker-'+key,'1');
+  });
+  await page.goto('/');
+  await expect(page.locator('#headerInstall')).toBeHidden();
+});
+
+test('браузерный диалог установки вызывается из шапки',async({page})=>{
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto'])localStorage.setItem('cashbacker-'+key,'1');
+  });
+  await page.goto('/');
+  await page.evaluate(()=>{
+    window.installCalls=0;
+    const event=new Event('beforeinstallprompt',{cancelable:true});
+    Object.defineProperties(event,{prompt:{value:async()=>{window.installCalls++;}},userChoice:{value:Promise.resolve({outcome:'accepted'})}});
+    dispatchEvent(event);
+  });
+  await page.locator('#headerInstall').click();
+  await expect.poll(()=>page.evaluate(()=>window.installCalls)).toBe(1);
+  await expect(page.locator('#headerInstall')).toBeHidden();
+});
