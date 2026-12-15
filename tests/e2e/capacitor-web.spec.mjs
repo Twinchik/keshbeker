@@ -34,7 +34,6 @@ test('bundled UI enters guest mode, keeps a card and runs OCR with an offline wo
     for (const name of ['welcomed', 'tour-done', 'first-card-done', 'guided', 'toured', 'guide-auto']) localStorage.setItem('cashbacker-' + name, '1');
   });
   await page.goto('http://keshbeker.test/');
-  await page.getByRole('button', { name: 'Продолжить без входа' }).click();
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await page.locator('#addBtn').click();
   await page.locator('#edBank').fill('Учебный банк');
@@ -118,7 +117,7 @@ test('wallet geometry and computed theme match the PWA with identical input', as
   await page.clock.setFixedTime(new Date(2026, 10, 15, 12));
   await page.addInitScript(() => {
     for (const name of ['guest', 'welcomed', 'guided', 'toured', 'guide-auto']) localStorage.setItem('cashbacker-' + name, '1');
-    localStorage.setItem('cashbacker-guest-cards', JSON.stringify([{ id:'demo', bank:'Учебный банк', style:'blue', items:[{n:'Аптеки',p:7}] }]));
+    localStorage.setItem('cashbacker-local-cards-v1', JSON.stringify([{ id:'demo', bank:'Учебный банк', style:'blue', items:[{n:'Аптеки',p:7}] }]));
   });
   const results = [];
   for (const host of ['web.test', 'native.test']) {
@@ -136,70 +135,29 @@ test('wallet geometry and computed theme match the PWA with identical input', as
   expect(results[0]).toEqual(results[1]);
 });
 
-test('native auth uses PKCE redirects and the existing reset screen with a mocked backend', async ({ page, context }) => {
-  const mock = `(() => {
-    window.authCalls=[];
-    let changed;
-    const session={user:{id:'synthetic-account',email:'hello@example.invalid'}};
-    window.supabase={createClient(_url,_key,options){
-      window.authCalls.push(['client',options.auth]);
-      return {from:()=>({select:()=>({eq:async()=>({data:[],error:null})})}),auth:{
-        onAuthStateChange(cb){changed=cb},
-        getSession:async()=>({data:{session:null}}),
-        async signUp(input){window.authCalls.push(['signup',input.options.emailRedirectTo]);return {data:{session:null},error:null}},
-        async resetPasswordForEmail(_email,options){window.authCalls.push(['reset',options.redirectTo]);return {error:null}},
-        async exchangeCodeForSession(code){window.authCalls.push(['exchange',code]);changed('SIGNED_IN',session);return {data:{session},error:null}},
-        async updateUser(){window.authCalls.push(['update']);return {error:null}},
-        async signInWithPassword(){changed('SIGNED_IN',session);return {error:null}},
-        async signOut(){changed('SIGNED_OUT',null);return {error:null}}
-      }};
-    }};
-  })();`;
-  await context.route('**/*', async route => {
-    const url = new URL(route.request().url());
-    if (url.origin !== 'http://auth.test') return route.abort();
-    if (url.pathname === '/vendor/supabase.js') return route.fulfill({ body:mock, contentType:types['.js'] });
-    const file = path.resolve(dist, '.' + (url.pathname === '/' ? '/index.html' : url.pathname));
-    if (!file.startsWith(dist + path.sep)) return route.abort();
-    try {
-      const contents = await readFile(file);
-      const body = url.pathname === '/vendor/bridge.js'
-        ? contents.toString() + '\nwindow.KESHBEKER_NATIVE.onAuthLink=async fn=>{window.receiveAuth=fn};'
-        : contents;
-      return await route.fulfill({ body, contentType: types[path.extname(file)] ?? 'application/octet-stream' });
-    } catch { return route.fulfill({ status: 404 }); }
+test('native migrates only the active account cache without an auth request', async ({ page, context }) => {
+  const unexpected=[];
+  await context.route('**/*',async route=>{
+    const url=new URL(route.request().url());
+    if(url.origin!=='http://local.test'){unexpected.push(url.href);return route.abort();}
+    const file=path.resolve(dist,'.'+(url.pathname==='/'?'/index.html':url.pathname));
+    if(!file.startsWith(dist+path.sep))return route.abort();
+    try{return await route.fulfill({body:await readFile(file),contentType:types[path.extname(file)]??'application/octet-stream'});}
+    catch{return route.fulfill({status:404});}
   });
-  await page.addInitScript(() => {
-    for (const key of ['welcomed', 'guided', 'toured', 'guide-auto']) localStorage.setItem('cashbacker-' + key,'1');
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto'])localStorage.setItem('cashbacker-'+key,'1');
+    if(localStorage.getItem('cashbacker-local-cards-v1'))return;
+    const uid='12345678-1234-1234-1234-123456789abc';
+    localStorage.setItem('sb-fzxhmkcrzuwothrtpflm-auth-token',JSON.stringify({user:{id:uid}}));
+    localStorage.setItem('cashback-wallet-cache-v2-'+uid,JSON.stringify([{id:'one',bank:'Активная карта',items:[{n:'Аптеки',p:7}]}]));
+    localStorage.setItem('cashback-wallet-cache-v2-other',JSON.stringify([{id:'two',bank:'Чужая копия',items:[]}]));
   });
-  await page.goto('http://auth.test/');
-  await page.locator('#authTabs [data-mode=up]').click();
-  await page.locator('#authEmail').fill('hello@example.invalid');
-  await page.locator('#authPass').fill('synthetic-password');
-  await page.locator('#authPass2').fill('synthetic-password');
-  await page.locator('#authSubmit').click();
-  await expect.poll(() => page.evaluate(() => globalThis.authCalls)).toContainEqual(['signup','keshbeker://auth']);
-  await page.locator('#authTabs [data-mode=in]').click();
-  await page.locator('#forgotBtn').click();
-  await expect.poll(() => page.evaluate(() => globalThis.authCalls)).toContainEqual(['reset','keshbeker://auth/recovery']);
-  await page.evaluate(() => {
-    localStorage.setItem('cashbacker-guest','1');
-    localStorage.setItem('cashbacker-guest-cards',JSON.stringify([{ id:'guest-card',bank:'Только в гостях',items:[] }]));
-    return globalThis.receiveAuth({ code:'synthetic-code', recovery:true });
-  });
-  await expect(page.locator('#resetForm')).toBeVisible();
-  await page.locator('#newPass').fill('new-synthetic-password');
-  await page.locator('#resetForm button[type=submit]').click();
-  await expect(page.locator('#gate')).toBeHidden();
-  await expect(page.locator('#wallet')).not.toContainText('Только в гостях');
-  expect(await page.evaluate(() => globalThis.authCalls)).toEqual(expect.arrayContaining([
-    ['exchange','synthetic-code'], ['update'],
-    ['client',expect.objectContaining({ flowType:'pkce', detectSessionInUrl:false })],
-  ]));
-  await page.evaluate(() => globalThis.signOut());
-  await expect(page.locator('#gate')).toBeVisible();
-  await page.locator('#authEmail').fill('hello@example.invalid');
-  await page.locator('#authPass').fill('new-synthetic-password');
-  await page.locator('#authSubmit').click();
-  await expect(page.locator('#gate')).toBeHidden();
+  await page.goto('http://local.test/');
+  await expect(page.locator('#wallet')).toContainText('Активная карта');
+  await expect(page.locator('#wallet')).not.toContainText('Чужая копия');
+  await expect(page.locator('#authForm')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#wallet')).toContainText('Активная карта');
+  expect(unexpected).toEqual([]);
 });

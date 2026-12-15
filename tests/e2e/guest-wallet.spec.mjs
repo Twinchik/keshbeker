@@ -35,8 +35,7 @@ test('гость добавляет карты, ищет лучший кешбе
     for (const key of ['welcomed', 'guided', 'toured', 'guide-auto']) localStorage.setItem('cashbacker-' + key, '1');
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Продолжить без входа' }).click();
-  await expect(page.locator('#gate')).toBeHidden();
+  await expect(page.locator('#authForm')).toHaveCount(0);
 
   for (const [bank, percent] of [['Учебный банк А', '4'], ['Учебный банк Б', '9']]) {
     await page.locator('#addBtn').click();
@@ -63,7 +62,6 @@ test('гость импортирует выбранные категории Д
     for (const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
   });
   await page.goto('/');
-  await page.getByRole('button',{name:'Продолжить без входа'}).click();
   await page.getByRole('tab',{name:'Супермаркеты'}).click();
   await page.locator('#addBtn').click();
   await page.locator('#shName').fill('Дикси');
@@ -96,7 +94,6 @@ test('гость сохраняет категории X5 именно в выб
     for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
   });
   await page.goto('/');
-  await page.getByRole('button',{name:'Продолжить без входа'}).click();
   await page.getByRole('tab',{name:'Супермаркеты'}).click();
   for(const [market,category,percent] of [['Пятёрочка','Шоколад',20],['Перекрёсток','Соки и нектары',14]]){
     await page.locator('#addBtn').click();
@@ -125,7 +122,6 @@ test('повторный импорт заменяет категории суп
     for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
   });
   await page.goto('/');
-  await page.getByRole('button',{name:'Продолжить без входа'}).click();
   await page.getByRole('tab',{name:'Супермаркеты'}).click();
   await page.locator('#addBtn').click();
   await page.locator('#shName').fill('Пятёрочка');
@@ -168,7 +164,6 @@ test('повторный импорт банка заменяет только �
     for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
   });
   await page.goto('/');
-  await page.getByRole('button',{name:'Продолжить без входа'}).click();
   await page.locator('#addBtn').click();
   await page.locator('#edBank').fill('Учебный банк');
   for(const [items,base,month,expected] of [
@@ -196,7 +191,6 @@ test('кошелёк открывает и задвигает карту за 80
     for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
   });
   await page.goto('/');
-  await page.getByRole('button',{name:'Продолжить без входа'}).click();
   for(const bank of ['Учебный банк А','Учебный банк Б','Учебный банк В']){
     await page.locator('#addBtn').click();
     await page.locator('#edBank').fill(bank);
@@ -233,48 +227,58 @@ test('кошелёк открывает и задвигает карту за 80
   expect(result.finalLayers).toEqual([1,2,3]);
 });
 
-test('гость видит обратную связь в профиле и может вернуться к профилю', async ({page})=>{
-  await page.addInitScript(()=>{
-    for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
-  });
+test('локальный профиль открывает обратную связь без регистрации', async ({page})=>{
+  await page.addInitScript(()=>{for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');});
   await page.goto('/');
-  await page.getByRole('button',{name:'Продолжить без входа'}).click();
   await page.locator('#acctBtn').click();
   await expect(page.locator('#feedbackBtn')).toHaveCSS('justify-content','center');
-  await expect(page.locator('#feedbackBtn')).toHaveCSS('text-align','center');
+  await expect(page.locator('#toLogin, #signOut')).toHaveCount(0);
   await page.getByRole('button',{name:'Обратная связь'}).click();
-  await expect(page.getByRole('dialog',{name:'Обратная связь'})).toBeVisible();
-  await expect(page.locator('#feedbackLogin')).toBeVisible();
-  await expect(page.locator('#feedbackSend')).toHaveCount(0);
+  await expect(page.locator('#feedbackSend')).toBeVisible();
+  await expect(page.locator('#feedbackMessage')).toHaveAttribute('placeholder','Написать своё обращение');
+  await expect(page.locator('#feedbackForm .note, #feedbackForm .hint')).toHaveCount(0);
   await page.locator('#feedbackBack').click();
   await expect(page.getByRole('dialog',{name:'Аккаунт'})).toBeVisible();
 });
 
-test('авторизованный пользователь отправляет обращение и может повторить после ошибки', async ({page})=>{
-  await page.addInitScript(()=>{
-    for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
+test('без аккаунта отправляет только текст, тему и контакт; повтор после ошибки',async({page})=>{
+  await page.addInitScript(()=>{for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');});
+  const requests=[];
+  await page.route('https://test.invalid/functions/v1/feedback-public',async route=>{
+    const headers={'access-control-allow-origin':'*','access-control-allow-headers':'authorization, apikey, content-type','access-control-allow-methods':'POST, OPTIONS'};
+    if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+    requests.push(route.request().postDataJSON());
+    return route.fulfill({status:requests.length===1?502:200,headers,json:{ok:requests.length>1}});
   });
-  await page.route(/\/@supabase\/supabase-js@/,route=>route.fulfill({
-    contentType:'application/javascript',
-    body: 'window.feedbackRequests=[]; window.feedbackFail=true; const sess={user:{id:"synthetic-user",email:"test@example.invalid"}}; window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:sess}}),onAuthStateChange:cb=>cb("INITIAL_SESSION",sess)},from:()=>({select:()=>({eq:async()=>({data:[],error:null})})}),functions:{invoke:async (name,{body:row})=>{window.feedbackRequests.push({name,row});return window.feedbackFail?{error:{code:"network"}}:{data:{ok:true},error:null};}}})};'
-  }));
   await page.goto('/');
-  await expect(page.locator('#gate')).toBeHidden();
   await page.locator('#acctBtn').click();
-  await page.getByRole('button',{name:'Обратная связь'}).click();
-  await expect(page.locator('#feedbackForm .note')).toHaveCount(0);
-  await expect(page.locator('#feedbackForm .hint')).toHaveText('Текст и контакт передаются через Telegram.');
+  await page.locator('#feedbackBtn').click();
   await page.locator('#feedbackCategory').selectOption('partnership');
   await page.locator('#feedbackMessage').fill('Синтетическое предложение');
   await page.locator('#feedbackContact').fill('test@example.invalid');
   await page.locator('#feedbackSend').click();
   await expect(page.locator('#feedbackStatus')).toContainText('Не удалось отправить');
   await expect(page.locator('#feedbackMessage')).toHaveValue('Синтетическое предложение');
-  await expect(page.locator('#feedbackSend')).toBeEnabled();
-  await page.evaluate(()=>{window.feedbackFail=false;});
   await page.locator('#feedbackSend').click();
   await expect(page.locator('#feedbackStatus')).toHaveText('Спасибо! Сообщение отправлено.');
-  await expect(page.locator('#feedbackSend')).toBeDisabled();
-  const requests=await page.evaluate(()=>window.feedbackRequests);
-  expect(requests).toEqual(Array(2).fill({name:'feedback',row:{category:'partnership',message:'Синтетическое предложение',contact:'test@example.invalid'}}));
+  expect(requests).toEqual(Array(2).fill({category:'partnership',message:'Синтетическое предложение',contact:'test@example.invalid'}));
+});
+
+test('переносит локальный кеш активного веб-аккаунта и не обращается к Auth',async({page})=>{
+  const authRequests=[];page.on('request',r=>{if(r.url().includes('/auth/v1/'))authRequests.push(r.url());});
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
+    if(!localStorage.getItem('cashbacker-local-cards-v1')){
+      localStorage.setItem('sb-fzxhmkcrzuwothrtpflm-auth-token',JSON.stringify({user:{id:'12345678-1234-1234-1234-123456789abc'}}));
+      localStorage.setItem('cashback-wallet-cache-v2',JSON.stringify([{id:'demo',bank:'Сохранённый банк',style:'blue',items:[{n:'Аптеки',p:7}]}]));
+      localStorage.setItem('cashbacker-guest-cards',JSON.stringify([{id:'guest',bank:'Отдельная копия',items:[]}]));
+    }
+  });
+  await page.goto('/');
+  await expect(page.locator('#wallet')).toContainText('Сохранённый банк');
+  await expect(page.locator('#wallet')).not.toContainText('Отдельная копия');
+  expect(await page.evaluate(()=>localStorage.getItem('sb-fzxhmkcrzuwothrtpflm-auth-token'))).toBeNull();
+  expect(await page.evaluate(()=>localStorage.getItem('cashbacker-guest-cards'))).toContain('Отдельная копия');
+  await page.reload();await expect(page.locator('#wallet')).toContainText('Сохранённый банк');
+  expect(authRequests).toEqual([]);
 });
