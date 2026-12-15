@@ -353,3 +353,26 @@ test('браузерный диалог установки вызывается 
   await expect.poll(()=>page.evaluate(()=>window.installCalls)).toBe(1);
   await expect(page.locator('#headerInstall')).toBeHidden();
 });
+
+test('кнопка установки под названием на вкладках карт и супермаркетов',async({page})=>{
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto'])localStorage.setItem('cashbacker-'+key,'1');
+  });
+  for(const width of [320,390,480,768]){
+    await page.setViewportSize({width,height:844});
+    await page.goto('/');
+    await expect(page.locator('#headerInstall')).toBeVisible();
+    for(const tab of ['Карты','Супермаркеты']){
+      await page.getByRole('tab',{name:tab,exact:true}).click();
+      const bounds=await page.locator('.top').evaluate(el=>{
+        const title=el.querySelector('.brand h1').getBoundingClientRect();
+        const install=el.querySelector('#headerInstall').getBoundingClientRect();
+        const month=el.querySelector('#monthLbl').getBoundingClientRect();
+        return {titleBottom:title.bottom,titleLeft:title.left,installTop:install.top,installLeft:install.left,installBottom:install.bottom,monthTop:month.top};
+      });
+      expect(bounds.installTop).toBeGreaterThanOrEqual(bounds.titleBottom);
+      expect(Math.abs(bounds.installLeft-bounds.titleLeft)).toBeLessThan(1);
+      expect(bounds.monthTop).toBeGreaterThanOrEqual(bounds.installBottom);
+    }
+  }
+});
