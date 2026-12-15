@@ -22,7 +22,7 @@ function maybeWelcome(){
 function maybeGuide(){
   if(!wantGuide() || lsHas(GUIDE_AUTO_KEY)) return;   // сами открываем один раз; дальше — кнопкой «+ Добавить первую карту»
   lsMark(GUIDE_AUTO_KEY);
-  setTimeout(() => { if(wantGuide() && !document.querySelector(".scrim, .welcome, .hpop-catch") && $("#gate").hidden) openEditor(null); }, 350);
+  setTimeout(() => { if(wantGuide() && !document.querySelector(".scrim, .welcome, .hpop-catch")) openEditor(null); }, 350);
 }
 function showWelcome(){
   const slides = [
@@ -47,9 +47,9 @@ function showWelcome(){
   trk.addEventListener("scroll", sync, { passive: true });
   const finish = () => {
     lsMark(WELCOME_KEY); track("welcome_done");
-    if(account?.synced && store){ const d = { ...looseDoc(), welcomed: true, updatedAt: Date.now() }; putCard(d); store.save(d); }
-    if(reduceMo()){ w.remove(); return; }
-    w.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(1.02)" }], { duration: 260, easing: "ease-in", fill: "forwards" }).finished.then(() => w.remove());
+    // Приветствие запоминается только локально.
+    if(reduceMo()){ w.remove(); maybeGuide(); return; }
+    w.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(1.02)" }], { duration: 260, easing: "ease-in", fill: "forwards" }).finished.then(() => { w.remove(); maybeGuide(); });
   };
   next.onclick = () => { const i = idx(); if(i >= slides.length - 1) return finish(); trk.scrollTo({ left: (i + 1) * trk.clientWidth, behavior: reduceMo() ? "auto" : "smooth" }); };
   w.querySelector(".wl-skip").onclick = finish;
