@@ -28,9 +28,10 @@ it('packages the original resources deterministically in an isolated allowlist',
       'vendor/tesseract/worker.min.js',
       'vendor/tesseract/core/tesseract-core-lstm.wasm',
       'vendor/fonts/fonts.css',
-      'vendor/supabase.js',
       'licenses/tesseract.js.txt',
     ]));
+    expect(files).not.toContain('vendor/supabase.js');
+    expect(html).not.toContain('authForm');
     expect(files.every(file => /^(index\.html$|(css|icons|js|ocr|licenses|vendor)(\/|$))/.test(file))).toBe(true);
     const bridge = await readFile(path.join(output, 'vendor/bridge.js'), 'utf8');
     await writeFile(path.join(output, '.env'), 'SYNTHETIC=hidden');
