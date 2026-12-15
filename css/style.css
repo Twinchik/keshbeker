@@ -33,7 +33,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .brand-title{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px}
 .install-header{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;max-width:100%;padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
 .install-header svg{flex:none}
-@media (max-width:360px){.top{gap:6px}.brand h1{font-size:19px}}
+@media (max-width:360px){.top{gap:6px}.top .brand h1{font-size:19px}}
 .brand h1{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.01em;margin:0;line-height:1.1}
 .brand span{color:var(--muted);font-size:13px}
 /* кнопки в стиле Liquid Glass (как в iOS 26): стекло размывает и насыщает то, что под ним, по кромке — блик

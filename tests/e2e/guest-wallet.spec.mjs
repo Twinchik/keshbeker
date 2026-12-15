@@ -318,7 +318,8 @@ test('без системного диалога установки есть и�
     for(const key of ['welcomed','guided','toured','guide-auto'])localStorage.setItem('cashbacker-'+key,'1');
   });
   await page.goto('/');
-  await page.evaluate(()=>{installPrompt=null;});
+  await page.addInitScript(()=>{addEventListener("beforeinstallprompt",event=>event.stopImmediatePropagation(),true);});
+  await page.reload();
   await page.locator('#headerInstall').click();
   await expect(page.getByRole('dialog',{name:'Установить приложение'})).toContainText('Chrome');
   await page.getByRole('button',{name:'Понятно'}).click();
