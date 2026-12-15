@@ -30,7 +30,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 /* header */
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;flex-direction:column;gap:2px;min-width:0}
-.brand-title{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px}
+.brand-title{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .install-header{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;max-width:100%;padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
 .install-header svg{flex:none}
 @media (max-width:360px){.top{gap:6px}.top .brand h1{font-size:19px}}
