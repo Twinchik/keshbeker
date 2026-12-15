@@ -125,11 +125,10 @@ function openFeedback(){
   const canSend=!!(account.synced && session?.user?.id && sb);
   s.innerHTML=`<form class="sheet ym-hide-content" id="feedbackForm" role="dialog" aria-modal="true" aria-label="Обратная связь">
     <h3>Обратная связь</h3>
-    ${canSend?`<p class="note">Расскажи, что можно улучшить. Сообщение отправится разработчику в Telegram.</p>
-    <div class="fl"><label for="feedbackCategory">Тема</label><select class="in" id="feedbackCategory" required><option value="bug">Ошибка / жалоба</option><option value="idea">Предложение</option><option value="partnership">Партнёрство</option><option value="other">Другое</option></select></div>
-    <div class="fl"><label for="feedbackMessage">Сообщение</label><textarea class="in" id="feedbackMessage" rows="5" minlength="5" maxlength="2000" required placeholder="Напиши подробнее…" style="resize:vertical"></textarea></div>
+    ${canSend?`<div class="fl"><label for="feedbackCategory">Тема</label><select class="in" id="feedbackCategory" required><option value="bug">Ошибка / жалоба</option><option value="idea">Предложение</option><option value="partnership">Партнёрство</option><option value="other">Другое</option></select></div>
+    <div class="fl"><label for="feedbackMessage">Сообщение</label><textarea class="in" id="feedbackMessage" rows="5" minlength="5" maxlength="2000" required placeholder="Без паролей и платёжных данных" style="resize:vertical"></textarea></div>
     <div class="fl"><label for="feedbackContact">Контакт для ответа (необязательно)</label><input class="in" id="feedbackContact" maxlength="120" placeholder="Email или Telegram" autocomplete="off"></div>
-    <p class="note">Нажимая «Отправить», ты передаёшь текст и указанный контакт разработчику через Telegram. Не указывай пароли и платёжные данные.</p>
+    <p class="hint">Текст и контакт передаются через Telegram.</p>
     <p id="feedbackStatus" class="auth-msg" role="status" aria-live="polite"></p>`:`<p class="note">Чтобы отправить обращение, войди или зарегистрируйся. Это защищает обратную связь от спама.</p>`}
     <div class="acts"><div><button type="button" class="btn ghost" id="feedbackBack">Назад</button></div><div>${canSend?`<button type="submit" class="btn primary" id="feedbackSend">Отправить</button>`:`<button type="button" class="btn primary" id="feedbackLogin">Войти</button>`}</div></div></form>`;
   document.body.appendChild(s);
