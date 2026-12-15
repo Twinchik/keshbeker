@@ -116,6 +116,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .ts-stars i:nth-child(5){left:88%;top:46%;opacity:.7}
 /* в окне аккаунта тумблер в правом верхнем углу, на уровне аватарки */
 .acct-sheet{position:relative}
+#feedbackBtn{justify-content:center;text-align:center}
 .acct-theme{position:absolute;top:18px;right:16px;z-index:2}
 /* лампочка слева сверху — заново показать подсказки для новичков */
 .acct-tips{position:absolute;top:18px;left:16px;z-index:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:var(--ink);
