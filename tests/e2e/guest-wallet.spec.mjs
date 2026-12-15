@@ -260,6 +260,8 @@ test('авторизованный пользователь отправляет
   await expect(page.locator('#gate')).toBeHidden();
   await page.locator('#acctBtn').click();
   await page.getByRole('button',{name:'Обратная связь'}).click();
+  await expect(page.locator('#feedbackForm .note')).toHaveCount(0);
+  await expect(page.locator('#feedbackForm .hint')).toHaveText('Текст и контакт передаются через Telegram.');
   await page.locator('#feedbackCategory').selectOption('partnership');
   await page.locator('#feedbackMessage').fill('Синтетическое предложение');
   await page.locator('#feedbackContact').fill('test@example.invalid');
