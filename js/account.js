@@ -104,6 +104,7 @@ $("#acctBtn").addEventListener("click",()=>{
     <div class="acct-theme">${themeSwitchHTML()}</div>
     <button type="button" class="acct-tips" id="replayHelp" aria-label="Показать подсказки для новичков" title="Подсказки для новичков"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg></button>
     <button type="button" class="install-btn wide" data-install hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Установить приложение</button>
+    <button type="button" class="btn" id="feedbackBtn">Обратная связь</button>
     <div class="acts"><div>${account.synced?`<button type="button" class="btn danger" id="signOut">Выйти</button>`:`<button type="button" class="btn primary" id="toLogin">Войти</button>`}</div><div><button type="button" class="btn ghost" id="acctClose">Закрыть</button></div></div>
   </div>`;
   document.body.appendChild(s);
@@ -115,9 +116,52 @@ $("#acctBtn").addEventListener("click",()=>{
   s.addEventListener("click",e=>{ if(e.target===s||e.target.id==="acctClose") s.remove();
     if(e.target.id==="signOut"){ s.remove(); signOut(); }
     if(e.target.id==="toLogin"){ s.remove(); loginFromGuest(); }
+    if(e.target.id==="feedbackBtn"){ s.remove(); openFeedback(); }
     if(e.target.closest?.("#replayHelp")){ s.remove(); replayOnboarding(); } });
   s.addEventListener("keydown",e=>{ if(e.key==="Escape") s.remove(); });
 });
+function openFeedback(){
+  const s=document.createElement("div"); s.className="scrim"; s.id="scrim";
+  const canSend=!!(account.synced && session?.user?.id && sb);
+  s.innerHTML=`<form class="sheet ym-hide-content" id="feedbackForm" role="dialog" aria-modal="true" aria-label="Обратная связь">
+    <h3>Обратная связь</h3>
+    ${canSend?`<p class="note">Расскажи, что можно улучшить. Сообщение отправится разработчику в Telegram.</p>
+    <div class="fl"><label for="feedbackCategory">Тема</label><select class="in" id="feedbackCategory" required><option value="bug">Ошибка / жалоба</option><option value="idea">Предложение</option><option value="partnership">Партнёрство</option><option value="other">Другое</option></select></div>
+    <div class="fl"><label for="feedbackMessage">Сообщение</label><textarea class="in" id="feedbackMessage" rows="5" minlength="5" maxlength="2000" required placeholder="Напиши подробнее…" style="resize:vertical"></textarea></div>
+    <div class="fl"><label for="feedbackContact">Контакт для ответа (необязательно)</label><input class="in" id="feedbackContact" maxlength="120" placeholder="Email или Telegram" autocomplete="off"></div>
+    <p class="note">Нажимая «Отправить», ты передаёшь текст и указанный контакт разработчику через Telegram. Не указывай пароли и платёжные данные.</p>
+    <p id="feedbackStatus" class="auth-msg" role="status" aria-live="polite"></p>`:`<p class="note">Чтобы отправить обращение, войди или зарегистрируйся. Это защищает обратную связь от спама.</p>`}
+    <div class="acts"><div><button type="button" class="btn ghost" id="feedbackBack">Назад</button></div><div>${canSend?`<button type="submit" class="btn primary" id="feedbackSend">Отправить</button>`:`<button type="button" class="btn primary" id="feedbackLogin">Войти</button>`}</div></div></form>`;
+  document.body.appendChild(s);
+  s.addEventListener("click",e=>{
+    if(e.target===s){ s.remove(); return; }
+    if(e.target.id==="feedbackBack"){ s.remove(); $("#acctBtn").click(); }
+    if(e.target.id==="feedbackLogin"){ s.remove(); loginFromGuest(); }
+  });
+  s.addEventListener("keydown",e=>{ if(e.key==="Escape") s.remove(); });
+  if(!canSend) return;
+  const form=$("#feedbackForm"), send=$("#feedbackSend"), status=$("#feedbackStatus");
+  const uid=session.user.id;
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(send.disabled) return;
+    const message=$("#feedbackMessage").value.trim(), category=$("#feedbackCategory").value, contact=$("#feedbackContact").value.trim();
+    if(message.length<5 || message.length>2000 || contact.length>120 || !["bug","idea","partnership","other"].includes(category)){ status.textContent="Проверь тему и длину сообщения."; return; }
+    if(!account.synced || session?.user?.id!==uid){ status.textContent="Войди снова, чтобы отправить сообщение."; return; }
+    send.disabled=true; status.className="auth-msg"; status.textContent="Отправляю…";
+    try{
+      const {data,error}=await sb.functions.invoke("feedback",{body:{category,message,contact:contact||null}});
+      if(error || data?.ok!==true) throw error||new Error("Delivery failed");
+      if(!s.isConnected) return;
+      form.reset(); status.className="auth-msg ok"; status.textContent="Спасибо! Сообщение отправлено.";
+      send.textContent="Отправлено";
+    }catch(error){
+      if(!s.isConnected) return;
+      status.className="auth-msg err"; status.textContent=error?.context?.status===429?"Можно отправить одно обращение в минуту. Попробуй чуть позже.":"Не удалось отправить. Проверь интернет и попробуй снова.";
+      send.disabled=false;
+    }
+  });
+}
 const plural=(n,f)=>f[(n%10===1&&n%100!==11)?0:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?1:2];
 
 /* ---------- storage ---------- */

@@ -232,3 +232,45 @@ test('кошелёк открывает и задвигает карту за 80
   expect(result.closeDuration).toBe(800);
   expect(result.finalLayers).toEqual([1,2,3]);
 });
+
+test('гость видит обратную связь в профиле и может вернуться к профилю', async ({page})=>{
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Продолжить без входа'}).click();
+  await page.locator('#acctBtn').click();
+  await page.getByRole('button',{name:'Обратная связь'}).click();
+  await expect(page.getByRole('dialog',{name:'Обратная связь'})).toBeVisible();
+  await expect(page.locator('#feedbackLogin')).toBeVisible();
+  await expect(page.locator('#feedbackSend')).toHaveCount(0);
+  await page.locator('#feedbackBack').click();
+  await expect(page.getByRole('dialog',{name:'Аккаунт'})).toBeVisible();
+});
+
+test('авторизованный пользователь отправляет обращение и может повторить после ошибки', async ({page})=>{
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
+  });
+  await page.route(/\/@supabase\/supabase-js@/,route=>route.fulfill({
+    contentType:'application/javascript',
+    body: 'window.feedbackRequests=[]; window.feedbackFail=true; const sess={user:{id:"synthetic-user",email:"test@example.invalid"}}; window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:sess}}),onAuthStateChange:cb=>cb("INITIAL_SESSION",sess)},from:()=>({select:()=>({eq:async()=>({data:[],error:null})})}),functions:{invoke:async (name,{body:row})=>{window.feedbackRequests.push({name,row});return window.feedbackFail?{error:{code:"network"}}:{data:{ok:true},error:null};}}})};'
+  }));
+  await page.goto('/');
+  await expect(page.locator('#gate')).toBeHidden();
+  await page.locator('#acctBtn').click();
+  await page.getByRole('button',{name:'Обратная связь'}).click();
+  await page.locator('#feedbackCategory').selectOption('partnership');
+  await page.locator('#feedbackMessage').fill('Синтетическое предложение');
+  await page.locator('#feedbackContact').fill('test@example.invalid');
+  await page.locator('#feedbackSend').click();
+  await expect(page.locator('#feedbackStatus')).toContainText('Не удалось отправить');
+  await expect(page.locator('#feedbackMessage')).toHaveValue('Синтетическое предложение');
+  await expect(page.locator('#feedbackSend')).toBeEnabled();
+  await page.evaluate(()=>{window.feedbackFail=false;});
+  await page.locator('#feedbackSend').click();
+  await expect(page.locator('#feedbackStatus')).toHaveText('Спасибо! Сообщение отправлено.');
+  await expect(page.locator('#feedbackSend')).toBeDisabled();
+  const requests=await page.evaluate(()=>window.feedbackRequests);
+  expect(requests).toEqual(Array(2).fill({name:'feedback',row:{category:'partnership',message:'Синтетическое предложение',contact:'test@example.invalid'}}));
+});
