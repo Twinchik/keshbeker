@@ -240,6 +240,8 @@ test('гость видит обратную связь в профиле и м�
   await page.goto('/');
   await page.getByRole('button',{name:'Продолжить без входа'}).click();
   await page.locator('#acctBtn').click();
+  await expect(page.locator('#feedbackBtn')).toHaveCSS('justify-content','center');
+  await expect(page.locator('#feedbackBtn')).toHaveCSS('text-align','center');
   await page.getByRole('button',{name:'Обратная связь'}).click();
   await expect(page.getByRole('dialog',{name:'Обратная связь'})).toBeVisible();
   await expect(page.locator('#feedbackLogin')).toBeVisible();
