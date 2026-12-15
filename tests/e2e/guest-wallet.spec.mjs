@@ -228,10 +228,22 @@ test('кошелёк открывает и задвигает карту за 80
 });
 
 test('локальный профиль открывает обратную связь без регистрации', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
   await page.addInitScript(()=>{for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');});
   await page.goto('/');
   await page.locator('#acctBtn').click();
   await expect(page.locator('#feedbackBtn')).toHaveCSS('justify-content','center');
+  await expect(page.locator('.acct-sheet .acts #feedbackBtn')).toBeVisible();
+  const layout=await page.locator('.acct-sheet').evaluate(sheet=>{
+    const buttons=['#feedbackBtn','#acctClose'].map(id=>sheet.querySelector(id));
+    const rects=buttons.map(b=>b.getBoundingClientRect());
+    const fonts=buttons.map(b=>{const s=getComputedStyle(b);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.letterSpacing];});
+    return {fonts,left:rects[0].left,right:rects[1].left,firstRight:rects[0].right,topDiff:Math.abs(rects[0].top-rects[1].top),heightDiff:Math.abs(rects[0].height-rects[1].height)};
+  });
+  expect(layout.fonts[0]).toEqual(layout.fonts[1]);
+  expect(layout.firstRight).toBeLessThan(layout.right);
+  expect(layout.topDiff).toBeLessThan(1);
+  expect(layout.heightDiff).toBeLessThan(1);
   await expect(page.locator('#toLogin, #signOut')).toHaveCount(0);
   await page.getByRole('button',{name:'Обратная связь'}).click();
   await expect(page.locator('#feedbackSend')).toBeVisible();

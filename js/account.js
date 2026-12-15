@@ -99,8 +99,8 @@ $("#acctBtn").addEventListener("click",()=>{
     <div class="acct-theme">${themeSwitchHTML()}</div>
     <button type="button" class="acct-tips" id="replayHelp" aria-label="Показать подсказки для новичков" title="Подсказки для новичков"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg></button>
     <button type="button" class="install-btn wide" data-install hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Установить приложение</button>
-    <button type="button" class="btn" id="feedbackBtn">Обратная связь</button>
-    <div class="acts"><div></div><div><button type="button" class="btn ghost" id="acctClose">Закрыть</button></div></div>
+    <div class="acts"><div><button type="button" class="btn ghost" id="feedbackBtn">Обратная связь</button></div>
+      <div><button type="button" class="btn ghost" id="acctClose">Закрыть</button></div></div>
   </div>`;
   document.body.appendChild(s);
   $("#acctName").classList.add("ym-hide-content");
