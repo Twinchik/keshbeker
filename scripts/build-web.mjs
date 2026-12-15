@@ -12,7 +12,6 @@ export const appFiles = [
 ];
 
 const vendor = [
-  ['@supabase/supabase-js/dist/umd/supabase.js', 'vendor/supabase.js'],
   ['tesseract.js/dist/tesseract.min.js', 'vendor/tesseract/tesseract.min.js'],
   ['tesseract.js/dist/worker.min.js', 'vendor/tesseract/worker.min.js'],
   ...['', '-lstm', '-simd', '-simd-lstm'].flatMap(suffix => ['.wasm.js', '.wasm']
@@ -50,7 +49,7 @@ export async function prepareWeb(destination = path.join(root, 'mobile/dist')) {
     assertPublicConfig(await readFile(path.join(root, 'js/config.js'), 'utf8'));
     for (const file of appFiles) await copy(path.join(root, file), file);
     for (const [from, to] of vendor) await copy(path.join(packages, from), to);
-    for (const name of ['@supabase/supabase-js', 'tesseract.js', 'tesseract.js-core', '@fontsource/unbounded', '@fontsource/onest', '@capacitor/core', '@capacitor/app', '@capacitor/ios', '@capacitor/android']) {
+    for (const name of ['tesseract.js', 'tesseract.js-core', '@fontsource/unbounded', '@fontsource/onest', '@capacitor/core', '@capacitor/app', '@capacitor/ios', '@capacitor/android']) {
       await copy(path.join(packages, name, name === 'tesseract.js' ? 'LICENSE.md' : 'LICENSE'), `licenses/${name.replaceAll('/', '-')}.txt`);
     }
     await writeFile(path.join(staging, 'licenses/ocr-models.txt'), 'Models: https://github.com/tesseract-ocr/tessdata_fast\nApache-2.0. See tesseract.js-core.txt for the license text.\n');
@@ -69,7 +68,6 @@ export async function prepareWeb(destination = path.join(root, 'mobile/dist')) {
     html = replaceRequired(html, '<link rel="manifest" href="manifest.webmanifest">', '<script src="vendor/bridge.js"></script>');
     html = html.replace(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n/, '');
     html = html.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/[^"]+">/, '<link rel="stylesheet" href="vendor/fonts/fonts.css">');
-    html = replaceRequired(html, 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js', 'vendor/supabase.js');
     if (/https?:\/\//.test(html)) throw new Error('В мобильном HTML осталась внешняя ссылка.');
     await build({ entryPoints: [path.join(root, 'mobile/bridge.mjs')], outfile: path.join(staging, 'vendor/bridge.js'), bundle: true, legalComments: 'eof', minify: true, format: 'iife' });
     await writeFile(path.join(staging, 'index.html'), html);
