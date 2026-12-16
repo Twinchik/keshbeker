@@ -276,7 +276,7 @@ function openShop(name="", isNew){
   s.addEventListener("click",e=>{ if(e.target===s) close(); });
   s.addEventListener("keydown",e=>{ if(e.key==="Escape") close(); });
   $("#shCancel").onclick=close;
-  const save=async list=>{ const d={...looseDoc(), shops:list, updatedAt:Date.now()}; putCard(d); renderShops(); render(); await store.save(d); };
+  const save=async list=>{ const d={...looseDoc(), shops:list, updatedAt:Date.now()}; putCard(d); renderShops(); render(); return await store.save(d); };
   const others=()=>(looseDoc().shops||[]).filter(x=>!cur || norm(x.n)!==norm(cur.n));
   if($("#shDel")) $("#shDel").onclick=async()=>{ close(); await save(others()); };
   $("#shSw").onclick=async e=>{
@@ -301,9 +301,9 @@ function openShop(name="", isNew){
       // акции убраны из приложения; старые записи не трогаем, чтобы не потерять данные
       ...(cur&&cur.deals?{deals:cur.deals}:{}),
       ...(look.photo?{photo:look.photo}:{}), ...(look.custom?{custom:look.custom}:{}), ...(look.style?{style:look.style}:{})};
-    track(isNew?"shop_add":"shop_edit", { fav: !!entry.fav });
+    // Событие отправляется только после сохранения.
     close();
-    await save([...others().filter(x=>norm(x.n)!==norm(n)), entry]);
+    if(await save([...others().filter(x=>norm(x.n)!==norm(n)), entry])) track(isNew?"shop_add":"shop_edit");
   };
 }
 // старые предложения банков в магазинах (например, «Т-Банк 10% в Пятёрочке») — можно поправить процент или удалить
@@ -333,7 +333,7 @@ function wireShopScan(s, nameEl, fav, syncFav, drawFav, nm){
     const market=norm(loyaltyFor(nameEl.value)?.canon||nameEl.value);
     const isX5=["пятерочка","перекресток"].includes(market);
     if(!isX5 && market!=="дикси"){ note("Выбери Дикси, Пятёрочку или Перекрёсток перед загрузкой скриншота.",true); return; }
-    input.disabled=true; button.classList.add("busy"); note("");
+    track("shop_scan_start"); input.disabled=true; button.classList.add("busy"); note("");
     let result=null;
     try{
       result=await (isX5?scanX5Cashback:scanDixyCashback)(f,(stage,p)=>{
@@ -344,7 +344,7 @@ function wireShopScan(s, nameEl, fav, syncFav, drawFav, nm){
     }catch{ /* Ошибка показывается в редакторе. */ }
     if(!s.isConnected) return;
     input.disabled=false; button.classList.remove("busy"); label.textContent=initial; button.style.removeProperty("--pr");
-    if(!result?.items.length){ note("Не удалось найти категории кешбэка супермаркета. Попробуйте загрузить другой скриншот.",true); return; }
+    if(!result?.items.length){ track("shop_scan_fail"); note("Не удалось найти категории кешбэка супермаркета. Попробуйте загрузить другой скриншот.",true); return; }
     if(norm(loyaltyFor(nameEl.value)?.canon||nameEl.value)!==market){ note("Название изменилось. Повтори импорт для выбранного супермаркета.",true); return; }
     syncFav(); // сохранить отдельно введённые любимые товары
     // Успешный скриншот заменяет весь черновик любимых категорий.
@@ -353,7 +353,7 @@ function wireShopScan(s, nameEl, fav, syncFav, drawFav, nm){
       const existing=fav.cats.find(r=>norm(r.n)===norm(item.n));
       if(existing) existing.p=item.p; else fav.cats.push({n:item.n,p:item.p});
     }
-    drawFav();
+    drawFav(); track("shop_scan_ok");
     note("Прочитано: "+result.items.length+" из "+result.detected+" отмеченных строк. Проверь названия, проценты и что скриншот за "+monthOnly(nm)+". Нажми «Сохранить»; прежние категории заменены.",result.items.length!==result.detected);
   };
 }
