@@ -42,7 +42,7 @@ function metricsSearch(kind){
 function metricsRender(){
   const box=document.querySelector("#metricsSettings"), button=document.querySelector("#metricsToggle"), panel=document.querySelector("#metricsPanel");
   if(window.KESHBEKER_NATIVE) return;
-  box.hidden=false;
+  box.hidden=false; document.querySelector("#metricsPrivacy").href="https://yandex.ru/legal/confidential/";
   const choice=metricsChoice();
   panel.hidden=choice==="yes"||choice==="no";
   button.hidden=!panel.hidden;
@@ -76,4 +76,5 @@ document.addEventListener("click",e=>{
     document.querySelector("#metricsToggle").hidden=true;
   }
 });
+addEventListener("storage",e=>{if(e.key===METRICS_KEY && e.newValue!=="yes" && metricsEnabled){metricsEnabled=false;try{window.ym(YM_ID,"destruct");}catch{}location.reload();}});
 metricsRender(); metricsInit();
