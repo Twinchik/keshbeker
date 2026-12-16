@@ -96,7 +96,7 @@ function openEditor(card, startTab="cur"){
   const scanBtn=$("#edScan"), scanNote=$("#edScanNote"), scanLab=scanBtn.querySelector(".scan-t"), scanLab0=scanLab.textContent;
   const note=(t,bad)=>{ scanNote.hidden=!t; scanNote.textContent=t||""; scanNote.classList.toggle("bad",!!bad); };
   $("#edScanIn").onchange=async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f||scanBtn.classList.contains("busy")) return;
-    const me=editing; scanBtn.classList.add("busy"); note("");
+    const me=editing; track("scan_start"); scanBtn.classList.add("busy"); note("");
     const pr=(t,p)=>{ scanLab.textContent=t; scanBtn.style.setProperty("--pr",Math.round(p*100)+"%"); };
     let res=null;
     try{ res=await scanCashback(f,(st,p)=> st==="read" ? pr(`Читаю скриншот… ${Math.round(p*100)}%`, .3+p*.7) : pr("Готовлю распознавание…", p*.3)); }catch(err){ console.warn(err); }
@@ -131,9 +131,9 @@ function openEditor(card, startTab="cur"){
     const keepNext = !editing.next.draft && nextItems.some(i=>!isBase(i.n));
     const c={id:editing.id,bank:$("#edBank").value.trim()||"Карта",label:$("#edLabel").value.trim(),style:editing.style,order:editing.order??0,month:nowMonth(),
       photo:editing.photo||null,custom:editing.custom||null,shops:editing.shops||[],items:cleanItems(editing.items),next: keepNext ? {month:editing.next.month, items:nextItems} : null,sample:false,updatedAt:Date.now()};
-    const wasNew=editing.isNew; track(wasNew?"card_add":"card_edit"); if(keepNext) track("next_month");
+    const wasNew=editing.isNew, wasFirst=wasNew && cards.length===0, wasSecond=wasNew && cards.length===1;
     if(editing.guide) guideEnd?.(true);
-    closeEditor(); putCard(c); selected=c.id; render(); if(wasNew) maybeTour(); await store.save(c); };
+    closeEditor(); putCard(c); selected=c.id; render(); if(wasNew) maybeTour(); if(await store.save(c)){track(wasNew?"card_add":"card_edit"); if(wasFirst) track("first_card"); if(wasSecond) track("multiple_cards"); if(keepNext) track("next_month");} };
   s.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#phScrim")) closeEditor(); });
   if(guided) startGuide();
 }

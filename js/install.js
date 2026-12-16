@@ -16,7 +16,7 @@ function refreshInstallUI(){
 }
 
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; refreshInstallUI(); });
-addEventListener("appinstalled", () => { installedHere = true; installPrompt = null; refreshInstallUI(); if(typeof toast === "function") toast("Кешбекер установлен"); });
+addEventListener("appinstalled", () => { installedHere = true; installPrompt = null; track("install_complete"); refreshInstallUI(); if(typeof toast === "function") toast("Кешбекер установлен"); });
 matchMedia("(display-mode: standalone)").addEventListener("change", refreshInstallUI);
 
 const shareIcon = `<svg class="ins-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>`;

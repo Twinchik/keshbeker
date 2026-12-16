@@ -61,7 +61,7 @@ function recordSearch(name){
 let typeT=null;
 function countCurrentSearch(){
   const rk=ranking(); const top=rk&&rk.list[0];
-  if(top && !top.base && top.item) recordSearch(top.item.n);
+  if(top && !top.base && top.item) recordSearch(top.item.n); metricsSearch("cards");
 }
 
 function renderChips(){
@@ -339,7 +339,7 @@ $("#detail").addEventListener("click",e=>{
 });
 $("#answerBox").addEventListener("click",e=>{ const a=e.target.closest("[data-id]"); if(a && selected!==a.dataset.id) toggleCard(a.dataset.id); });
 $("#chips").addEventListener("click",e=>{ const b=e.target.closest("[data-q]"); if(!b) return; query = norm(query)===norm(b.dataset.q) ? "" : b.dataset.q; $("#q").value=query; selected=null;
-  if(query){ lastCounted=""; recordSearch(b.dataset.q); } render(); });
+  clearTimeout(typeT); if(query){ lastCounted=""; recordSearch(b.dataset.q); } render(); if(query) metricsSearch("cards"); });
 $("#q").addEventListener("input",e=>{ query=e.target.value; selected=null; if(!query.trim()) lastCounted=""; render(); drawSuggest();
   clearTimeout(typeT); if(query.trim().length>=3) typeT=setTimeout(countCurrentSearch,1800); });
 /* ---------- подсказки в поиске ---------- */
@@ -372,7 +372,7 @@ function drawSuggest(){
   box.hidden=!sugItems.length; $("#q").setAttribute("aria-expanded",String(!!sugItems.length));
   box.innerHTML=sugItems.map((x,i)=>`<li role="option"><button type="button" data-s="${i}"><span class="s-n">${hl(x.n,q)}${x.kind==="shop"?"<small>магазин</small>":x.kind==="merchant"?`<small>→ ${esc(x.cat)}</small>`:""}</span><span class="s-r">${x.p!=null?`${esc(x.bank)} <b>${fmtP(x.p)}</b>`:x.bank?esc(x.bank):"нет на картах"}</span></button></li>`).join("");
 }
-function pickSuggest(i){ const x=sugItems[i]; if(!x) return; query=x.n; clearTimeout(typeT); lastCounted=""; recordSearch(x.n); $("#q").value=x.n; selected=null; $("#suggest").hidden=true; $("#q").setAttribute("aria-expanded","false"); render(); $("#q").blur(); }
+function pickSuggest(i){ const x=sugItems[i]; if(!x) return; query=x.n; clearTimeout(typeT); lastCounted=""; recordSearch(x.n); $("#q").value=x.n; selected=null; $("#suggest").hidden=true; $("#q").setAttribute("aria-expanded","false"); render(); metricsSearch("cards"); $("#q").blur(); }
 $("#suggest").addEventListener("pointerdown",e=>e.preventDefault());   // не теряем фокус до выбора
 $("#suggest").addEventListener("click",e=>{ const b=e.target.closest("[data-s]"); if(b) pickSuggest(+b.dataset.s); });
 $("#q").addEventListener("focus",drawSuggest);

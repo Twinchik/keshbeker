@@ -376,3 +376,34 @@ test('кнопка установки под названием на вклад�
     }
   }
 });
+
+test('Метрика не загружается без согласия, отказ сохраняется',async({page})=>{
+  const calls=[];
+  await page.route('https://mc.yandex.ru/**',route=>{calls.push(route.request().url());return route.abort();});
+  await page.addInitScript(()=>{for(const key of ['welcomed','guided','toured','guide-auto'])localStorage.setItem('cashbacker-'+key,'1');});
+  await page.goto('/');
+  await expect(page.locator('#metricsPanel')).toBeVisible();
+  await page.locator('#metricsDecline').click();
+  await page.reload();
+  await expect(page.locator('#metricsToggle')).toContainText('выключена');
+  expect(calls).toEqual([]);
+});
+
+test('Метрика после согласия передаёт только разрешённые имена событий',async({page})=>{
+  await page.route('https://mc.yandex.ru/metrika/tag.js',route=>route.fulfill({contentType:'application/javascript',body:'window.metricCalls=Array.from(window.ym.a||[],a=>Array.from(a));window.ym=(...a)=>window.metricCalls.push(a);'}));
+  await page.addInitScript(()=>{for(const key of ['welcomed','guided','toured','guide-auto'])localStorage.setItem('cashbacker-'+key,'1');});
+  await page.goto('/');
+  await page.locator('#metricsAllow').click();
+  await expect.poll(()=>page.evaluate(()=>Array.isArray(window.metricCalls))).toBe(true);
+  await page.evaluate(()=>{window.track('search_cashback',{q:'НЕ ОТПРАВЛЯТЬ'});window.track('private_event',{q:'НЕ ОТПРАВЛЯТЬ'});});
+  const calls=await page.evaluate(()=>window.metricCalls);
+  const init=calls.find(c=>c[1]==='init');
+  expect(init[2]).toMatchObject({webvisor:false,clickmap:false,trackLinks:false,ecommerce:false,disableYtm:true});
+  expect(calls).toContainEqual([114174613,'reachGoal','search_cashback']);
+  expect(calls.filter(c=>c[1]==='reachGoal').every(c=>c.length===3)).toBe(true);
+  expect(JSON.stringify(calls)).not.toContain('НЕ ОТПРАВЛЯТЬ');
+  expect(JSON.stringify(calls)).not.toContain('private_event');
+  await page.locator('#metricsToggle').click();
+  await page.locator('#metricsDecline').click();
+  await expect(page.locator('#metricsToggle')).toContainText('выключена');
+});

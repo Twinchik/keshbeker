@@ -1,10 +1,16 @@
 {
   "file": "js/metrics.js",
-  "purpose": "Локальные заглушки событий: внешняя аналитика отключена.",
+  "purpose": "Добровольная аналитика Яндекс Метрики: только разрешённые события без параметров; запись экрана отключена.",
   "imports": [],
   "exports": [],
   "symbols": [
-    {"name":"track","type":"function","file":"js/metrics.js","start":2,"end":2,"signature":"track(goal, params)","description":"","tests":[]},
-    {"name":"trackPage","type":"function","file":"js/metrics.js","start":3,"end":3,"signature":"trackPage(name)","description":"","tests":[]}
+    {"name":"metricsChoice","type":"function","file":"js/metrics.js","start":5,"end":7,"signature":"metricsChoice()","description":"","tests":[]},
+    {"name":"metricsQueue","type":"function","file":"js/metrics.js","start":8,"end":8,"signature":"metricsQueue()","description":"","tests":[]},
+    {"name":"metricsInit","type":"function","file":"js/metrics.js","start":9,"end":20,"signature":"metricsInit()","description":"","tests":[]},
+    {"name":"track","type":"function","file":"js/metrics.js","start":21,"end":26,"signature":"track(goal, params)","description":"","tests":[]},
+    {"name":"trackPage","type":"function","file":"js/metrics.js","start":27,"end":29,"signature":"trackPage(name)","description":"","tests":[]},
+    {"name":"metricsSearch","type":"function","file":"js/metrics.js","start":30,"end":41,"signature":"metricsSearch(kind)","description":"","tests":[]},
+    {"name":"metricsRender","type":"function","file":"js/metrics.js","start":42,"end":50,"signature":"metricsRender()","description":"","tests":[]},
+    {"name":"metricsSet","type":"function","file":"js/metrics.js","start":51,"end":61,"signature":"metricsSet(choice)","description":"","tests":[]}
   ]
 }
