@@ -67,7 +67,7 @@ const CAT_POOL = () => {
 };
 let catBox = null;
 function drawCatSuggest(input){
-  const row = input.closest(".erow"); if(!row) return;
+  const row = input.closest(".erow"); if(!row || input.hidden) return hideCatSuggest();
   const q = norm(input.value.trim());
   if(isBase(input.value)) return hideCatSuggest();
   const taken = new Set([...document.querySelectorAll('#edRows [data-f="n"]')].filter(x => x !== input).map(x => norm(x.value.trim())));

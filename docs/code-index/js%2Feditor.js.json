@@ -4,7 +4,7 @@
   "imports": [],
   "exports": [],
   "symbols": [
-    {"name":"openEditor","type":"function","file":"js/editor.js","start":6,"end":139,"signature":"openEditor(card, startTab = …)","description":"","tests":[]},
+    {"name":"openEditor","type":"function","file":"js/editor.js","start":6,"end":139,"signature":"openEditor(card, startTab = …, mode = …)","description":"","tests":[]},
     {"name":"setTab","type":"arrow","file":"js/editor.js","start":45,"end":49,"signature":"setTab(t, first)","description":"","tests":[]},
     {"name":"applyTab","type":"arrow","file":"js/editor.js","start":50,"end":51,"signature":"applyTab(t, noSync)","description":"","tests":[]},
     {"name":"onclick","type":"arrow","file":"js/editor.js","start":52,"end":52,"signature":"onclick(e)","description":"","tests":[]},
@@ -52,6 +52,9 @@
     {"name":"onclick","type":"arrow","file":"js/editor.js","start":268,"end":268,"signature":"onclick(e)","description":"","tests":[]},
     {"name":"done","type":"arrow","file":"js/editor.js","start":269,"end":269,"signature":"done(val)","description":"","tests":[]},
     {"name":"onclick","type":"arrow","file":"js/editor.js","start":270,"end":270,"signature":"onclick()","description":"","tests":[]},
-    {"name":"onclick","type":"arrow","file":"js/editor.js","start":271,"end":271,"signature":"onclick()","description":"","tests":[]}
+    {"name":"onclick","type":"arrow","file":"js/editor.js","start":271,"end":271,"signature":"onclick()","description":"","tests":[]},
+    {"name":"cashbackIcon","type":"function","file":"js/editor.js","start":277,"end":299,"signature":"cashbackIcon(name)","description":"","tests":[]},
+    {"name":"cashbackOptions","type":"function","file":"js/editor.js","start":300,"end":303,"signature":"cashbackOptions(name)","description":"","tests":[]},
+    {"name":"selectCashbackCategory","type":"function","file":"js/editor.js","start":304,"end":310,"signature":"selectCashbackCategory(e)","description":"","tests":[]}
   ]
 }

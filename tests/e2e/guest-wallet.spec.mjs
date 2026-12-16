@@ -376,3 +376,47 @@ test('кнопка установки под названием на вклад�
     }
   }
 });
+
+test('редактор кешбека и настройки карты разделены и сохраняют независимые данные',async({page})=>{
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto'])localStorage.setItem('cashbacker-'+key,'1');
+    if(!localStorage.getItem('cashbacker-local-cards-v1'))localStorage.setItem('cashbacker-local-cards-v1',JSON.stringify([{id:'demo',bank:'Учебный банк',label:'Black',style:'blue',order:4,month:'2026-11',items:[{n:'Аптеки',p:7}],next:{month:'2026-12',items:[{n:'Кино',p:10}]},shops:[{n:'Дикси',p:3}]}]));
+  });
+  await page.goto('/');
+  await page.locator('#wallet [data-card="demo"]').click();
+  await page.locator('[data-edit]').click();
+  await expect(page.getByRole('dialog',{name:'Изменить кешбек'})).toBeVisible();
+  for(const id of ['edBank','edLabel','edSw','edPhPrev','edDel'])await expect(page.locator('#'+id)).toBeHidden();
+  await expect(page.locator('#edScan')).toBeVisible();
+  const select=page.locator('#edRows select[data-category]').first();
+  await expect(select).toHaveValue('Аптеки');
+  await select.selectOption('Такси');
+  await page.locator('#edP0').fill('12');
+  await page.locator('#edAdd').click();
+  await page.locator('#edRows select[data-category]').last().selectOption('__custom__');
+  await page.locator('#edN1').fill('Моя категория');
+  await page.locator('#edP1').fill('6');
+  await page.locator('#edForm button[type=submit]').click();
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('cashbacker-local-cards-v1')).find(x=>x.id==='demo'));
+  expect(saved).toMatchObject({bank:'Учебный банк',label:'Black',style:'blue',order:4,items:[{n:'Такси',p:12},{n:'Моя категория',p:6}],next:{month:'2026-12',items:[{n:'Кино',p:10}]},shops:[{n:'Дикси',p:3}]});
+  await page.locator('[data-settings]').click();
+  await expect(page.getByRole('dialog',{name:'Настройки карты'})).toBeVisible();
+  await expect(page.locator('#edBank')).toBeVisible();
+  await expect(page.locator('#edRows')).toBeHidden();
+  await expect(page.locator('#edScan')).toBeHidden();
+  await page.locator('#edLabel').fill('Platinum');
+  await page.locator('#edSw [data-st=red]').click();
+  await page.locator('#edForm button[type=submit]').click();
+  const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('cashbacker-local-cards-v1')).find(x=>x.id==='demo'));
+  expect(after).toEqual({...saved,label:'Platinum',style:'red',custom:null,photo:null});
+  await page.locator('[data-editnext]').click();
+  await expect(page.locator('#edSeg [data-tab=next]')).toHaveAttribute('aria-selected','true');
+  await expect(page.locator('#edRows select[data-category]').first()).toHaveValue('Кино');
+  await page.locator('#edP0').fill('18');
+  await page.locator('#edForm button[type=submit]').click();
+  await page.reload();
+  const final=await page.evaluate(()=>JSON.parse(localStorage.getItem('cashbacker-local-cards-v1')).find(x=>x.id==='demo'));
+  expect(final.items).toEqual(saved.items);
+  expect(final.next.items).toEqual([{n:'Кино',p:18}]);
+  expect(final.label).toBe('Platinum');
+});
