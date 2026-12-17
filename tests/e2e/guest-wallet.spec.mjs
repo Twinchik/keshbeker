@@ -376,3 +376,89 @@ test('кнопка установки под названием на вклад�
     }
   }
 });
+
+test('редактор кешбека и настройки карты разделены и сохраняют независимые данные',async({page})=>{
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto'])localStorage.setItem('cashbacker-'+key,'1');
+    if(!localStorage.getItem('cashbacker-local-cards-v1'))localStorage.setItem('cashbacker-local-cards-v1',JSON.stringify([{id:'demo',bank:'Учебный банк',label:'Black',style:'blue',order:4,month:'2026-11',items:[{n:'Аптеки',p:7}],next:{month:'2026-12',items:[{n:'Кино',p:10}]},shops:[{n:'Дикси',p:3}]}]));
+  });
+  await page.goto('/');
+  await page.locator('#wallet [data-card="demo"]').click();
+  await page.locator('[data-edit]').click();
+  await expect(page.getByRole('dialog',{name:'Изменить кешбек'})).toBeVisible();
+  for(const id of ['edBank','edLabel','edSw','edPhPrev','edDel'])await expect(page.locator('#'+id)).toBeHidden();
+  await expect(page.locator('#edScan')).toBeVisible();
+  const category=page.locator('#edN0');
+  await expect(category).toHaveValue('Аптеки');
+  await category.fill('Так');
+  await page.getByRole('option',{name:'Такси',exact:true}).click();
+  await expect(category).toHaveValue('Такси');
+  await page.locator('#edP0').fill('12');
+  await page.locator('#edAdd').click();
+  await page.locator('#edN1').fill('Моя категория');
+  await page.locator('#edP1').fill('6');
+  await page.locator('#edForm button[type=submit]').click();
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('cashbacker-local-cards-v1')).find(x=>x.id==='demo'));
+  expect(saved).toMatchObject({bank:'Учебный банк',label:'Black',style:'blue',order:4,items:[{n:'Такси',p:12},{n:'Моя категория',p:6}],next:{month:'2026-12',items:[{n:'Кино',p:10}]},shops:[{n:'Дикси',p:3}]});
+  await page.locator('[data-settings]').click();
+  await expect(page.getByRole('dialog',{name:'Настройки карты'})).toBeVisible();
+  await expect(page.locator('#edBank')).toBeVisible();
+  await expect(page.locator('#edRows')).toBeHidden();
+  await expect(page.locator('#edScan')).toBeHidden();
+  await page.locator('#edLabel').fill('Platinum');
+  await page.locator('#edSw [data-st=red]').click();
+  await page.locator('#edForm button[type=submit]').click();
+  const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('cashbacker-local-cards-v1')).find(x=>x.id==='demo'));
+  expect(after).toEqual({...saved,label:'Platinum',style:'red',custom:null,photo:null});
+  await page.locator('[data-editnext]').click();
+  await expect(page.locator('#edSeg [data-tab=next]')).toHaveAttribute('aria-selected','true');
+  await expect(page.locator('#edN0')).toHaveValue('Кино');
+  await page.locator('#edP0').fill('18');
+  await page.locator('#edForm button[type=submit]').click();
+  await page.reload();
+  const final=await page.evaluate(()=>JSON.parse(localStorage.getItem('cashbacker-local-cards-v1')).find(x=>x.id==='demo'));
+  expect(final.items).toEqual(saved.items);
+  expect(final.next.items).toEqual([{n:'Кино',p:18}]);
+  expect(final.label).toBe('Platinum');
+});
+
+test('единое поле категорий и товаров супермаркета, отдельные настройки',async({page})=>{
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto'])localStorage.setItem('cashbacker-'+key,'1');
+  });
+  await page.goto('/');
+  await page.getByRole('tab',{name:'Супермаркеты'}).click();
+  await page.locator('#addBtn').click();
+  await page.locator('#shName').fill('Пятёрочка');
+  await page.locator('#shP').fill('4');
+  await page.locator('[data-add=cats]').click();
+  const cat=page.locator('#shCats [data-f=n]');
+  await cat.fill('Молоч');
+  await page.getByRole('option',{name:'Молочные продукты',exact:true}).click();
+  await expect(cat).toHaveValue('Молочные продукты');
+  await page.locator('#shCats [data-f=p]').fill('10');
+  await page.locator('[data-add=goods]').click();
+  await page.locator('#shGoods [data-f=n]').fill('Молоко');
+  await page.locator('#shGoods [data-f=p]').fill('15');
+  await page.locator('#shForm button[type=submit]').click();
+  await page.locator('.lcard[data-edit-shop="Пятёрочка"]').click();
+  await expect(page.locator('#shName')).toBeHidden();
+  await expect(page.locator('#shScan')).toBeVisible();
+  await expect(cat).toHaveValue('Молочные продукты');
+  await cat.fill('Рыб');
+  await cat.press('ArrowDown');
+  await cat.press('Enter');
+  await expect(cat).toHaveValue('Рыба и морепродукты');
+  await page.locator('#shForm button[type=submit]').click();
+  await page.locator('[data-shop-settings="Пятёрочка"]').click();
+  await expect(page.locator('#shName')).toBeVisible();
+  await expect(page.locator('#shFavBox')).toBeHidden();
+  await page.locator('#shSw [data-st=red]').click();
+  await page.locator('#shForm button[type=submit]').click();
+  await page.reload();
+  await page.getByRole('tab',{name:'Супермаркеты'}).click();
+  await page.locator('.lcard[data-edit-shop="Пятёрочка"]').click();
+  await expect(cat).toHaveValue('Рыба и морепродукты');
+  await expect(page.locator('#shGoods [data-f=n]')).toHaveValue('Молоко');
+  await expect(page.locator('#shP')).toHaveValue('4');
+});

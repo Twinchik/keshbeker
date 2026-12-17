@@ -226,7 +226,7 @@ function renderDetail(){
   const upd=c.updatedAt? relTime(c.updatedAt):"";
   box.innerHTML=`<div class="panel">
     <div class="panel-h"><div><h2>${esc(c.bank)}</h2><p>${esc(monthName(c.month))}${upd?" · обновлено "+upd:""}</p></div>
-      <div style="display:flex;gap:8px"><button class="btn" type="button" data-edit="${c.id}">Изменить</button></div></div>
+      <div class="card-actions"><button class="btn" type="button" data-edit="${c.id}"><span aria-hidden="true">%</span> Изменить кешбек</button><button class="btn" type="button" data-settings="${c.id}" aria-label="Настройки карты" title="Настройки карты"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/></svg></button></div></div>
     ${stale?`<p class="note" style="color:var(--warn)">Категории за ${esc(monthName(c.month))}. Начался новый месяц — обнови кешбек.</p>`:""}
     <ul class="rows">${rowsHTML(items,max)}</ul>
     ${c.next ? `<div class="nextbox"><h4><span>С 1 ${esc(genMonth(c.next.month))}</span><button class="btn" type="button" data-editnext="${c.id}">Изменить</button></h4><ul class="rows">${rowsHTML(topItems({items:c.next.items}),max)}</ul></div>`
@@ -236,7 +236,7 @@ function renderDetail(){
 const cap = t => t ? t[0].toUpperCase()+t.slice(1) : t;
 const GEN = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 const genMonth = m => { const [,mm]=String(m||"").split("-"); return mm ? GEN[+mm-1] : ""; };
-function rowsHTML(items,max){ return items.map(it=>`<li class="row"><span class="n"><span>${esc(it.n)}</span></span><span class="p">${fmtP(it.p)}</span><span class="bar"><i style="width:${Math.min(100,it.p/max*100)}%"></i></span></li>`).join("") || `<li class="hint">Кешбек пока не добавлен</li>`; }
+function rowsHTML(items,max){ return items.map(it=>`<li class="row"><span class="n"><span aria-hidden="true">${cashbackIcon(it.n)} </span><span>${esc(it.n)}</span></span><span class="p">${fmtP(it.p)}</span><span class="bar"><i style="width:${Math.min(100,it.p/max*100)}%"></i></span></li>`).join("") || `<li class="hint">Кешбек пока не добавлен</li>`; }
 function relTime(ts){
   const d=new Date(ts), n=new Date(); const days=Math.floor((new Date(n.toDateString())-new Date(d.toDateString()))/864e5);
   if(days<=0) return "сегодня"; if(days===1) return "вчера"; return d.toLocaleDateString("ru-RU",{day:"numeric",month:"long"});
@@ -333,7 +333,7 @@ $("#wallet").addEventListener("click",e=>{
 });
 $("#wallet").addEventListener("keydown",e=>{ const el=e.target.closest("[data-card]"); if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();toggleCard(el.dataset.card);} });
 $("#detail").addEventListener("click",e=>{
-  const ed=e.target.closest("[data-edit]"); if(ed) return openEditor(cards.find(c=>c.id===ed.dataset.edit));
+  const settings=e.target.closest("[data-settings]"); if(settings) return openEditor(cards.find(c=>c.id===settings.dataset.settings),"cur","settings"); const ed=e.target.closest("[data-edit]"); if(ed) return openEditor(cards.find(c=>c.id===ed.dataset.edit));
   const en=e.target.closest("[data-editnext]"); if(en) return openEditor(cards.find(c=>c.id===en.dataset.editnext),"next");
   if(e.target.closest("[data-close]")) toggleCard(selected);
 });

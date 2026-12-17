@@ -3,15 +3,15 @@
 
 /* ---------- editor ---------- */
 let tab="cur";
-function openEditor(card, startTab="cur"){
-  tab=startTab;
+function openEditor(card, startTab="cur", mode="cashback"){
+  tab=startTab; if(!card) mode="new";
   editing = card ? JSON.parse(JSON.stringify(card)) : {id:uid(),bank:"",label:"",style:"blue",order:(Math.max(0,...allCards.map(c=>c.order??0))+1),month:nowMonth(),items:[{n:"",p:5}],shops:[],isNew:true};   // без заготовки «Всё остальное 1%»: базовый кешбек человек добавит сам, если он есть
-  const s=document.createElement("div"); s.className="scrim"; s.id="scrim";
-  s.innerHTML=`<form class="sheet" id="edForm" autocomplete="off" role="dialog" aria-modal="true" aria-label="Карта">
-    <h3>${editing.isNew?"Новая карта":"Изменить карту"}</h3>
-    ${editing.isNew?`<div class="bank-picks" id="edPicks" aria-label="Быстрый выбор банка">${BANK_PICKS.map(([n,c])=>`<button type="button" data-bank="${esc(n)}" data-c="${c}"><i style="${styleVars(c)}"></i>${esc(n)}</button>`).join("")}</div>`:""}
+  editing.isNew=!card; const s=document.createElement("div"); s.className="scrim"; s.id="scrim";
+  s.innerHTML=`<form class="sheet" id="edForm" autocomplete="off" role="dialog" aria-modal="true" aria-label="${mode==="cashback"?"Изменить кешбек":mode==="settings"?"Настройки карты":"Карта"}">
+    <h3>${mode==="new"?"Новая карта":mode==="settings"?"Настройки карты":"Кешбек · "+esc(editing.bank)} </h3>
+    <div style="display:contents" class="ed-settings" ${mode==="cashback"?"hidden":""}>${editing.isNew?`<div class="bank-picks" id="edPicks" aria-label="Быстрый выбор банка">${BANK_PICKS.map(([n,c])=>`<button type="button" data-bank="${esc(n)}" data-c="${c}"><i style="${styleVars(c)}"></i>${esc(n)}</button>`).join("")}</div>`:""}
     <div class="two">
-      <div class="fl"><label for="edBank">Банк</label><input class="in" id="edBank" required maxlength="30" placeholder="Т-Банк" value="${esc(editing.bank)}"></div>
+      <div class="fl"><label for="edBank">Банк</label><input class="in" id="edBank" ${mode==="cashback"?"":"required"} maxlength="30" placeholder="Т-Банк" value="${esc(editing.bank)}"></div>
       <div class="fl"><label for="edLabel">Подпись</label><input class="in" id="edLabel" maxlength="20" placeholder="Black" value="${esc(editing.label)}"></div>
     </div>
     <div class="fl"><span class="lab">Фото карты</span>
@@ -22,15 +22,15 @@ function openEditor(card, startTab="cur"){
           <button type="button" class="btn ghost" id="edPhDel" hidden>Убрать фото</button>
         </div></div>
     </div>
-    <div class="fl"><span class="lab" id="edColorLab">Цвет</span><div class="sw" id="edSw">${Object.entries(STYLES).map(([k,v])=>`<button type="button" data-st="${k}" style="${styleVars(k)}" aria-label="${v.name}" aria-pressed="${k===editing.style}"></button>`).join("")}<button type="button" class="sw-own" id="edOwn" aria-pressed="${isOwnColor(editing.style)}" style="${isOwnColor(editing.style)?styleVars(editing.style):""}" aria-label="Свой цвет"></button></div></div>
-    <div class="fl"><span class="lab lab-h">Кешбек${qhelp("Кешбек по месяцам","«Сейчас» — кешбек, который действует в этом месяце. «Следующий» — категории на следующий месяц: выбери их заранее, 1-го числа они сами станут текущими.")}</span>
+    <div class="fl"><span class="lab" id="edColorLab">Цвет</span><div class="sw" id="edSw">${Object.entries(STYLES).map(([k,v])=>`<button type="button" data-st="${k}" style="${styleVars(k)}" aria-label="${v.name}" aria-pressed="${k===editing.style}"></button>`).join("")}<button type="button" class="sw-own" id="edOwn" aria-pressed="${isOwnColor(editing.style)}" style="${isOwnColor(editing.style)?styleVars(editing.style):""}" aria-label="Свой цвет"></button></div></div></div>
+    <div class="fl ed-cashback" ${mode==="settings"?"hidden":""}><span class="lab lab-h">Кешбек${qhelp("Кешбек по месяцам","«Сейчас» — кешбек, который действует в этом месяце. «Следующий» — категории на следующий месяц: выбери их заранее, 1-го числа они сами станут текущими.")}</span>
       <div class="seg" role="tablist" id="edSeg"><button type="button" role="tab" data-tab="cur">Сейчас<small>${esc(monthOnly(nowMonth()))}</small></button><button type="button" role="tab" data-tab="next">Следующий<small>${esc(monthOnly(addMonth(nowMonth())))}</small></button></div>
       <label class="btn scan-btn" id="edScan" for="edScanIn"><i class="scan-bar" aria-hidden="true"></i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 10h8M8 14h5"/></svg><span class="scan-t">Заполнить по скриншоту из банка</span><input class="vh" id="edScanIn" type="file" accept="image/*"></label>
       <p class="scan-note" id="edScanNote" hidden></p>
       <div id="edRows" style="display:flex;flex-direction:column;gap:6px"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="edAdd">+ Строка</button><button type="button" class="btn ghost" id="edCopy">Скопировать из текущего</button><button type="button" class="btn ghost danger" id="edClearNext">Очистить месяц</button></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="edAdd">+ Категория</button><button type="button" class="btn ghost" id="edCopy">Скопировать из текущего</button><button type="button" class="btn ghost danger" id="edClearNext">Очистить месяц</button></div></div>
 
-    <div class="acts"><div>${editing.isNew?"":`<button type="button" class="btn danger" id="edDel">В корзину</button>`}</div>
+    <div class="acts"><div>${mode==="settings"?`<button type="button" class="btn danger" id="edDel">В корзину</button>`:""}</div>
       <div><button type="button" class="btn ghost" id="edCancel">Отмена</button><button type="submit" class="btn primary">Сохранить</button></div></div>
   </form>`;
   document.body.appendChild(s);
@@ -54,7 +54,7 @@ function openEditor(card, startTab="cur"){
   $("#edClearNext").onclick=()=>{ editing.next={month:nm,items:[{n:"",p:5},...(editing.items||[]).filter(i=>isBase(i.n)).map(i=>({...i}))],draft:true,cleared:true}; tab0="next"; applyTab("next",true); };
   setTab(tab,true);
   const guided = editing.isNew && wantGuide();
-  if(!guided){
+  if(!guided && mode!=="cashback"){
     const initialFocus=document.activeElement;
     setTimeout(()=>{
       // Не перехватываем фокус, если пользователь уже перешёл к другому полю.
@@ -104,7 +104,7 @@ function openEditor(card, startTab="cur"){
     scanBtn.classList.remove("busy"); scanLab.textContent=scanLab0; scanBtn.style.removeProperty("--pr");
     if(!res){ track("scan_fail",{why:"error"}); return note(navigator.onLine?"Не получилось распознать. Попробуй ещё раз или впиши категории сам.":"Нужен интернет: распознавание загружается в первый раз.",true); }
     if(!res.items.length){ track("scan_fail",{why:"empty"}); return note("Не нашёл на скриншоте категорий с процентами. Нужен экран, где видно, например, «5% Кино».",true); }
-    if(!$("#edBank").value.trim() && res.bank){ editing.scanning=true;
+    if(mode==="new" && !$("#edBank").value.trim() && res.bank){ editing.scanning=true;
       const b=$("#edPicks")?.querySelector(`[data-bank="${res.bank}"]`); if(b) b.click(); else { $("#edBank").value=res.bank; $("#edBank").dispatchEvent(new Event("input",{bubbles:true})); }
       editing.scanning=false; }
     // месяц со скриншота: «в декабре», а сейчас ноябрь — кладём в «Следующий»
@@ -126,12 +126,12 @@ function openEditor(card, startTab="cur"){
   };
   $("#edAdd").onclick=()=>{ syncRows(); curRows().push({n:"",p:5}); if(tab==="next") editing.next.draft=false; drawRows(); const ins=$("#edRows").querySelectorAll("input[data-f=n]"); ins[ins.length-1]?.focus(); };
   const del=$("#edDel"); if(del) del.onclick=()=>{ const id=editing.id; track("card_trash"); closeEditor(); trashCard(id); };
-  $("#edForm").onsubmit=async e=>{ e.preventDefault(); syncRows();
-    const nextItems=cleanItems(editing.next.items);
-    const keepNext = !editing.next.draft && nextItems.some(i=>!isBase(i.n));
-    const c={id:editing.id,bank:$("#edBank").value.trim()||"Карта",label:$("#edLabel").value.trim(),style:editing.style,order:editing.order??0,month:nowMonth(),
-      photo:editing.photo||null,custom:editing.custom||null,shops:editing.shops||[],items:cleanItems(editing.items),next: keepNext ? {month:editing.next.month, items:nextItems} : null,sample:false,updatedAt:Date.now()};
-    const wasNew=editing.isNew; track(wasNew?"card_add":"card_edit"); if(keepNext) track("next_month");
+  $("#edForm").onsubmit=async e=>{ e.preventDefault(); if(mode!=="settings") syncRows();
+    const nextItems=cleanItems(editing.next.items), items=cleanItems(editing.items), next=editing.next.draft?(editing.next.cleared?null:card?.next??null):nextItems.length?{month:editing.next.month,items:nextItems}:null;
+    const currentChanged=JSON.stringify(items)!==JSON.stringify(cleanItems(card?.items)), nextChanged=JSON.stringify(next)!==JSON.stringify(card?.next??null), keepNext=!!next;
+    const appearance={bank:$("#edBank").value.trim()||"Карта",label:$("#edLabel").value.trim(),style:editing.style,photo:editing.photo||null,custom:editing.custom||null};
+    const c=mode==="settings"?{...card,...appearance}:mode==="cashback"?{...card,items:currentChanged?items:card.items,next,month:currentChanged||(!nextChanged&&tab==="cur")?nowMonth():card.month,updatedAt:Date.now()}:{id:editing.id,...appearance,order:editing.order??0,month:nowMonth(),shops:editing.shops||[],items,next,sample:false,updatedAt:Date.now()};
+    const wasNew=editing.isNew; track(wasNew?"card_add":"card_edit"); if(mode!=="settings"&&keepNext) track("next_month");
     if(editing.guide) guideEnd?.(true);
     closeEditor(); putCard(c); selected=c.id; render(); if(wasNew) maybeTour(); await store.save(c); };
   s.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#phScrim")) closeEditor(); });
@@ -155,9 +155,9 @@ async function makePhoto(file){
   return out;
 }
 function drawRows(){
-  $("#edRows").innerHTML=curRows().map((it,i)=>`<div class="erow" data-i="${i}">
-    <input class="in" data-f="n" id="edN${i}" placeholder="Категория" value="${esc(it.n)}" aria-label="Название">
-    <input class="in" data-f="p" id="edP${i}" inputmode="decimal" value="${esc(String(it.p).replace(".",","))}" aria-label="Процент">
+  hideCatSuggest(); $("#edRows").innerHTML=curRows().map((it,i)=>`<div class="erow" data-i="${i}">
+    ${categoryField(it.n,"bank","edN"+i)}
+    <div class="ed-percent"><input class="in" data-f="p" id="edP${i}" inputmode="decimal" value="${esc(String(it.p).replace(".",","))}" aria-label="Процент"><span aria-hidden="true">%</span></div>
     <button type="button" class="x" data-rm="${i}" aria-label="Удалить строку">×</button></div>`).join("");
   $("#edRows").onclick=e=>{const b=e.target.closest("[data-rm]"); if(!b)return; syncRows(); curRows().splice(+b.dataset.rm,1); if(tab==="next") editing.next.draft=false; drawRows();};
 }
@@ -272,4 +272,32 @@ function openColorPicker(start, bank){
     sc.addEventListener("click",e=>{ if(e.target===sc) done(null); });
     draw();
   });
+}
+
+function cashbackIcon(name){
+  const n=norm(name);
+  if(isBase(n)) return "💳"; if(/молок|сыр|сметан|йогурт|творог|кефир/.test(n)) return "🥛"; if(/овощ|фрукт|ягод|яблок|банан/.test(n)) return "🍎"; if(/рыб|морепродукт/.test(n)) return "🐟"; if(/мяс|птиц|куриц|колбас/.test(n)) return "🍗"; if(/хлеб|выпечк|булоч|пирож/.test(n)) return "🥐"; if(/шоколад|конфет|сладост|печень/.test(n)) return "🍫"; if(/сок|напит|вод[аы]|чай/.test(n)) return "🧃"; if(/бакале|круп|макарон/.test(n)) return "🍝"; if(/замороз|морожен/.test(n)) return "❄️"; if(/бытов|гигиен/.test(n)) return "🧴";
+  if(/фастфуд|бургер|пицц/.test(n)) return "🍔";
+  if(/кафе|ресторан|кофе|доставка еды/.test(n)) return "🍽️";
+  if(/аптек|медицин|здоров/.test(n)) return "💊";
+  if(/супермаркет|продукт|пятероч|перекрест|дикси|магнит/.test(n)) return "🛒";
+  if(/такси/.test(n)) return "🚕";
+  if(/азс|топлив|заправ|бензин/.test(n)) return "⛽";
+  if(/транспорт|метро|проезд/.test(n)) return "🚇";
+  if(/кино|развлеч|театр|концерт/.test(n)) return "🎬";
+  if(/маркетплейс|магазин|покупк|озон|wildberries/.test(n)) return "🛍️";
+  if(/одежд|обув/.test(n)) return "👕";
+  if(/красот|косметик/.test(n)) return "💄";
+  if(/спорт|фитнес/.test(n)) return "🏃";
+  if(/дом|ремонт|строит/.test(n)) return "🏠";
+  if(/электрон|техник/.test(n)) return "📱";
+  if(/путешеств|авиа|отел/.test(n)) return "✈️";
+  if(/книг|образован/.test(n)) return "📚";
+  if(/животн|зоо/.test(n)) return "🐾";
+  if(/связь|интернет/.test(n)) return "📶";
+  return "🏷️";
+}
+function categoryField(name, kind, id=""){
+  const placeholder=kind==="goods"?"Название товара":"Категория";
+  return `<div class="ed-category"><div class="category-input"><span class="category-icon" aria-hidden="true">${name?cashbackIcon(name):"🏷️"}</span><input class="in" data-f="n" data-combo="${kind}" ${id?'id="'+esc(id)+'"':""} placeholder="${placeholder}" value="${esc(name||"")}" aria-label="Название" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off"><button type="button" class="category-arrow" data-cat-toggle aria-label="Показать варианты" tabindex="-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>`;
 }
