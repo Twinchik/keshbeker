@@ -177,14 +177,14 @@ function shopItemHTML(g){
     } else if(o){ favs=`<button type="button" class="offer add" data-edit-shop="${esc(g.n)}">+ любимые категории и товары</button>`; }
     // свой магазин — вся рамка нажимается и открывает его настройки
     const tap = o ? ` data-edit-shop="${esc(g.n)}" role="button" tabindex="0" aria-label="Изменить ${esc(g.n)}"` : "";
-    return `<li class="shop${o?" tap":""}"${tap}>${o&&o.prog?"":`<div class="shop-h"><strong>${esc(g.n)}</strong></div>`}${own}${favs}${offers}</li>`;
+    return `<li class="shop${o?" tap":""}"${tap}>${o&&o.prog?"":`<div class="shop-h"><strong>${esc(g.n)}</strong></div>`}${own}${o?`<div class="card-actions shop-actions"><button class="btn" type="button" data-edit-shop="${esc(g.n)}">％ Изменить кешбек</button><button class="btn" type="button" data-shop-settings="${esc(g.n)}" aria-label="Настройки супермаркета" title="Настройки супермаркета"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg></button></div>`:""}${favs}${offers}</li>`;
 }
 $("#shopQ").addEventListener("input",renderShops);
 $("#shopList").addEventListener("click",e=>{
   // сначала то, что внутри рамки (предложение банка, «добавить»), потом сама рамка магазина
   const o=e.target.closest(".offer[data-card]"); if(o) return openBankOffer(o.dataset.shop,o.dataset.card);
   const n=e.target.closest("[data-newshop]"); if(n) return openShop(n.dataset.newshop,true);
-  const ed=e.target.closest("[data-edit-shop]"); if(ed) return openShop(ed.dataset.editShop);
+  const settings=e.target.closest("[data-shop-settings]"); if(settings) return openShop(settings.dataset.shopSettings,false,"settings"); const ed=e.target.closest("[data-edit-shop]"); if(ed) return openShop(ed.dataset.editShop);
 });
 $("#shopList").addEventListener("keydown",e=>{
   if((e.key==="Enter"||e.key===" ") && e.target.matches(".shop.tap")){ e.preventDefault(); openShop(e.target.dataset.editShop); }
@@ -204,13 +204,13 @@ $("#shopList").addEventListener("pointerdown",e=>{
   addEventListener("pointerup",end); addEventListener("pointercancel",end);
 });
 // добавить / изменить магазин: на карте магазина пишется его название
-function openShop(name="", isNew){
+function openShop(name="", isNew, mode="cashback"){
   const ld=looseDoc(); const cur=(ld.shops||[]).find(x=>norm(x.n)===norm(name||"")) || null;
-  if(isNew===undefined) isNew=!cur;
+  if(isNew===undefined) isNew=!cur; if(isNew||!cur) mode="new";
   const s=document.createElement("div"); s.className="scrim"; s.id="scrim";
   s.innerHTML=`<form class="sheet" id="shForm" autocomplete="off" role="dialog" aria-modal="true" aria-label="Супермаркет">
-    <h3>${isNew?"Новый супермаркет":"Изменить супермаркет"}</h3>
-    <div class="fl"><label for="shName">Супермаркет</label><input class="in" id="shName" required maxlength="40" list="shopNames" placeholder="Пятёрочка"></div>
+    <h3>${mode==="new"?"Новый супермаркет":mode==="settings"?"Настройки супермаркета":"Кешбек · "+esc(cur.n)}</h3>
+    <div style="display:contents" ${mode==="cashback"?"hidden":""}><div class="fl"><label for="shName">Супермаркет</label><input class="in" id="shName" ${mode==="cashback"?"":"required"} maxlength="40" list="shopNames" placeholder="Пятёрочка"></div>
     <datalist id="shopNames">${MERCHANTS.map(([n])=>`<option value="${esc(n[0])}">`).join("")}</datalist>
     <div class="fl"><span class="lab">Фото карты магазина</span>
       <div class="ph"><div class="lprev ph-shop" id="shPrev" aria-hidden="true"><span class="lc-prog" id="shPrevName"></span><span class="lc-p" id="shPrevP"></span></div>
@@ -219,8 +219,8 @@ function openShop(name="", isNew){
           <label class="btn" for="shGal">Из галереи<input class="vh" id="shGal" type="file" accept="image/*"></label>
           <button type="button" class="btn ghost" id="shPhDel" hidden>Убрать фото</button></div></div></div>
     <div class="fl" id="shLook"><span class="lab" id="shColorLab">Цвет</span>
-      <div class="sw" id="shSw"><button type="button" class="sw-auto" data-st="" style="--c-bg:${shopGradient(name||"магазин")}" aria-label="Цвет по названию магазина"></button>${Object.entries(STYLES).map(([k,v])=>`<button type="button" data-st="${k}" style="${styleVars(k)}" aria-label="${v.name}"></button>`).join("")}<button type="button" class="sw-own" id="shOwn" aria-label="Свой цвет"></button></div></div>
-    <div class="fl"><label for="shP">Кешбек за использование карты магазина в %</label><input class="in" id="shP" inputmode="decimal" placeholder="Например, 5"></div>
+      <div class="sw" id="shSw"><button type="button" class="sw-auto" data-st="" style="--c-bg:${shopGradient(name||"магазин")}" aria-label="Цвет по названию магазина"></button>${Object.entries(STYLES).map(([k,v])=>`<button type="button" data-st="${k}" style="${styleVars(k)}" aria-label="${v.name}"></button>`).join("")}<button type="button" class="sw-own" id="shOwn" aria-label="Свой цвет"></button></div></div></div>
+    <div style="display:contents" ${mode==="settings"?"hidden":""}><div class="fl"><label for="shP">Кешбек за использование карты магазина в %</label><input class="in" id="shP" inputmode="decimal" placeholder="Например, 5"></div>
     <div class="fl" id="shFavBox"><span class="lab lab-h">Любимое на ${esc(monthOnly(nowMonth()))}${qhelp("Любимое","Любимые категории и товары, которые ты выбрал в приложении магазина на этот месяц.")}</span>
       <label class="btn scan-btn" id="shScan" for="shScanIn"><i class="scan-bar" aria-hidden="true"></i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 10h8M8 14h5"/></svg><span class="scan-t">Заполнить по скриншоту</span><input class="vh" id="shScanIn" type="file" accept="image/*"></label>
       <p class="scan-note" id="shScanNote" role="status" hidden></p>
@@ -228,8 +228,8 @@ function openShop(name="", isNew){
       <button type="button" class="btn ghost addrow" data-add="cats">+ Категория</button>
       <span class="sublab">Любимые товары</span><div class="favrows" id="shGoods"></div>
       <button type="button" class="btn ghost addrow" data-add="goods">+ Товар</button>
-      <p class="note warn" id="shFavStale" hidden></p></div>
-    <div class="acts"><div>${isNew?"":`<button type="button" class="btn danger" id="shDel">Удалить</button>`}</div>
+      <p class="note warn" id="shFavStale" hidden></p></div></div>
+    <div class="acts"><div>${mode==="settings"?`<button type="button" class="btn danger" id="shDel">Удалить</button>`:""}</div>
       <div><button type="button" class="btn ghost" id="shCancel">Отмена</button><button type="submit" class="btn primary">Сохранить</button></div></div>
   </form>`;
   document.body.appendChild(s);
@@ -259,8 +259,8 @@ function openShop(name="", isNew){
   if(oldFav && oldFav.month!==nm && ((oldFav.cats||[]).length||(oldFav.goods||[]).length)){
     $("#shFavStale").hidden=false;
     $("#shFavStale").textContent=`В ${monthPrep(oldFav.month)} было: ${[...(oldFav.cats||[]),...(oldFav.goods||[])].map(x=>x.n+" "+fmtP(x.p)).join(", ")}. Впиши, что выбрал на ${monthOnly(nm)}.`; }
-  const drawFav=()=>{ for(const kind of ["cats","goods"]){ const box=kind==="cats"?$("#shCats"):$("#shGoods");
-      box.innerHTML=fav[kind].map((x,i)=>`<div class="erow" data-k="${kind}" data-i="${i}"><input class="in" data-f="n" placeholder="${kind==="cats"?"Например, Овощи":"Например, Молоко Простоквашино"}" value="${esc(x.n||"")}" aria-label="Название"><input class="in" data-f="p" inputmode="decimal" placeholder="%" value="${x.p!=null&&x.p!==""?esc(String(x.p).replace(".",",")):""}" aria-label="Процент"><button type="button" class="x" data-rm aria-label="Удалить">×</button></div>`).join(""); } };
+  const drawFav=()=>{ hideCatSuggest(); for(const kind of ["cats","goods"]){ const box=kind==="cats"?$("#shCats"):$("#shGoods");
+      box.innerHTML=fav[kind].map((x,i)=>`<div class="erow" data-k="${kind}" data-i="${i}">${categoryField(x.n,kind)}<div class="ed-percent"><input class="in" data-f="p" inputmode="decimal" value="${x.p!=null&&x.p!==""?esc(String(x.p).replace(".",",")):""}" aria-label="Процент"><span aria-hidden="true">%</span></div><button type="button" class="x" data-rm aria-label="Удалить">×</button></div>`).join(""); } };
   const syncFav=()=>{ document.querySelectorAll("#shFavBox .erow").forEach(r=>{ const it=fav[r.dataset.k][+r.dataset.i]; if(!it) return; it.n=r.querySelector("[data-f=n]").value; it.p=r.querySelector("[data-f=p]").value; }); };
   $("#shFavBox").addEventListener("click",e=>{
     const a=e.target.closest("[data-add]"); if(a){ syncFav(); fav[a.dataset.add].push({n:"",p:""}); drawFav(); const rows=(a.dataset.add==="cats"?$("#shCats"):$("#shGoods")).querySelectorAll("[data-f=n]"); rows[rows.length-1]?.focus(); return; }
@@ -271,8 +271,8 @@ function openShop(name="", isNew){
   drawPrev();
   nameEl.addEventListener("input",drawPrev);
   $("#shP").addEventListener("input",drawPrev);
-  setTimeout(()=>(nameEl.value?$("#shP"):nameEl)?.focus(),50);
-  const close=()=>s.remove();
+  if(mode==="new")setTimeout(()=>{if(s.isConnected && !s.contains(document.activeElement))(nameEl.value?$("#shP"):nameEl)?.focus();},50);
+  const close=()=>{hideCatSuggest();s.remove();};
   s.addEventListener("click",e=>{ if(e.target===s) close(); });
   s.addEventListener("keydown",e=>{ if(e.key==="Escape") close(); });
   $("#shCancel").onclick=close;
@@ -296,11 +296,11 @@ function openShop(name="", isNew){
     syncFav();
     const clean=a=>a.filter(x=>String(x.n||"").trim()).map(x=>({n:String(x.n).trim(), p: String(x.p||"").trim()?cleanP(x.p):null}));
     const fv={month:nm, cats:clean(fav.cats), goods:clean(fav.goods)};
-    const entry={n, prog: n, p: pv ? cleanP(pv) : null,
-      fav: (fv.cats.length||fv.goods.length) ? fv : (oldFav && oldFav.month!==nm ? oldFav : null),
+    const entry={...(cur||{}),n, prog: n, p: mode==="settings"?cur.p:pv ? cleanP(pv) : null,
+      fav: mode==="settings"?cur.fav:(fv.cats.length||fv.goods.length) ? fv : (oldFav && oldFav.month!==nm ? oldFav : null),
       // акции убраны из приложения; старые записи не трогаем, чтобы не потерять данные
       ...(cur&&cur.deals?{deals:cur.deals}:{}),
-      ...(look.photo?{photo:look.photo}:{}), ...(look.custom?{custom:look.custom}:{}), ...(look.style?{style:look.style}:{})};
+      ...(mode==="cashback"?{photo:cur.photo,custom:cur.custom,style:cur.style}:{photo:look.photo||undefined,custom:look.custom||undefined,style:look.style||undefined})};
     track(isNew?"shop_add":"shop_edit", { fav: !!entry.fav });
     close();
     await save([...others().filter(x=>norm(x.n)!==norm(n)), entry]);

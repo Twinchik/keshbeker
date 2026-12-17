@@ -124,7 +124,7 @@ function openEditor(card, startTab="cur", mode="cashback"){
     note(`Нашёл ${n} ${w} — прежние категории заменены, проверь проценты.`+(t==="next"?` Это кешбек на ${monthOnly(nm)}, добавил в «Следующий».`:""));
     track("scan_ok",{n}); document.dispatchEvent(new Event("ed-change"));
   };
-  $("#edAdd").onclick=()=>{ syncRows(); curRows().push({n:"",p:5}); if(tab==="next") editing.next.draft=false; drawRows(); const ins=$("#edRows").querySelectorAll("select[data-category]"); ins[ins.length-1]?.focus(); };
+  $("#edAdd").onclick=()=>{ syncRows(); curRows().push({n:"",p:5}); if(tab==="next") editing.next.draft=false; drawRows(); const ins=$("#edRows").querySelectorAll("input[data-f=n]"); ins[ins.length-1]?.focus(); };
   const del=$("#edDel"); if(del) del.onclick=()=>{ const id=editing.id; track("card_trash"); closeEditor(); trashCard(id); };
   $("#edForm").onsubmit=async e=>{ e.preventDefault(); if(mode!=="settings") syncRows();
     const nextItems=cleanItems(editing.next.items), items=cleanItems(editing.items), next=editing.next.draft?(editing.next.cleared?null:card?.next??null):nextItems.length?{month:editing.next.month,items:nextItems}:null;
@@ -156,10 +156,10 @@ async function makePhoto(file){
 }
 function drawRows(){
   hideCatSuggest(); $("#edRows").innerHTML=curRows().map((it,i)=>`<div class="erow" data-i="${i}">
-    <div class="ed-category"><select class="in" data-category aria-label="Выбрать категорию ${i+1}">${cashbackOptions(it.n)}</select><input class="in" data-f="n" id="edN${i}" placeholder="Или своя категория" value="${esc(it.n)}" aria-label="Название" ${String(it.n||"").trim()?"hidden":""}></div>
+    ${categoryField(it.n,"bank","edN"+i)}
     <div class="ed-percent"><input class="in" data-f="p" id="edP${i}" inputmode="decimal" value="${esc(String(it.p).replace(".",","))}" aria-label="Процент"><span aria-hidden="true">%</span></div>
     <button type="button" class="x" data-rm="${i}" aria-label="Удалить строку">×</button></div>`).join("");
-  $("#edRows").onchange=selectCashbackCategory; $("#edRows").onclick=e=>{const b=e.target.closest("[data-rm]"); if(!b)return; syncRows(); curRows().splice(+b.dataset.rm,1); if(tab==="next") editing.next.draft=false; drawRows();};
+  $("#edRows").onclick=e=>{const b=e.target.closest("[data-rm]"); if(!b)return; syncRows(); curRows().splice(+b.dataset.rm,1); if(tab==="next") editing.next.draft=false; drawRows();};
 }
 function syncRows(){
   const rows=curRows(); let changed=false;
@@ -276,7 +276,7 @@ function openColorPicker(start, bank){
 
 function cashbackIcon(name){
   const n=norm(name);
-  if(isBase(n)) return "💳";
+  if(isBase(n)) return "💳"; if(/молок|сыр|сметан|йогурт|творог|кефир/.test(n)) return "🥛"; if(/овощ|фрукт|ягод|яблок|банан/.test(n)) return "🍎"; if(/рыб|морепродукт/.test(n)) return "🐟"; if(/мяс|птиц|куриц|колбас/.test(n)) return "🍗"; if(/хлеб|выпечк|булоч|пирож/.test(n)) return "🥐"; if(/шоколад|конфет|сладост|печень/.test(n)) return "🍫"; if(/сок|напит|вод[аы]|чай/.test(n)) return "🧃"; if(/бакале|круп|макарон/.test(n)) return "🍝"; if(/замороз|морожен/.test(n)) return "❄️"; if(/бытов|гигиен/.test(n)) return "🧴";
   if(/фастфуд|бургер|пицц/.test(n)) return "🍔";
   if(/кафе|ресторан|кофе|доставка еды/.test(n)) return "🍽️";
   if(/аптек|медицин|здоров/.test(n)) return "💊";
@@ -297,14 +297,7 @@ function cashbackIcon(name){
   if(/связь|интернет/.test(n)) return "📶";
   return "🏷️";
 }
-function cashbackOptions(name){
-  const choices=[...new Set([...COMMON,"Кино","Рестораны","Путешествия","Книги","Животные","Связь",...CAT_POOL(),...(name?[name]:[])])];
-  return '<option value="" disabled'+(!name?' selected':'')+'>Выбрать категорию</option>'+choices.map(n=>'<option value="'+esc(n)+'"'+(n===name?' selected':'')+'>'+cashbackIcon(n)+' '+esc(n)+'</option>').join("")+'<option value="__custom__">✏️ Своя категория</option>';
-}
-function selectCashbackCategory(e){
-  const select=e.target.closest("select[data-category]"); if(!select) return;
-  const row=select.closest(".erow"), input=row.querySelector("[data-f=n]");
-  if(select.value==="__custom__"){ input.hidden=false; input.focus(); input.select(); }
-  else { input.value=select.value; input.hidden=true; hideCatSuggest(); row.querySelector("[data-f=p]").focus(); }
-  document.dispatchEvent(new Event("ed-change"));
+function categoryField(name, kind, id=""){
+  const placeholder=kind==="goods"?"Название товара":"Категория";
+  return `<div class="ed-category"><div class="category-input"><span class="category-icon" aria-hidden="true">${name?cashbackIcon(name):"🏷️"}</span><input class="in" data-f="n" data-combo="${kind}" ${id?'id="'+esc(id)+'"':""} placeholder="${placeholder}" value="${esc(name||"")}" aria-label="Название" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off"><button type="button" class="category-arrow" data-cat-toggle aria-label="Показать варианты" tabindex="-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>`;
 }
