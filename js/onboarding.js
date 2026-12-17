@@ -58,34 +58,37 @@ function showWelcome(){
 
 /* ---------- 3. подсказки категорий ----------
    Пока вводишь категорию, под строкой появляются варианты: свои прошлые категории и частые. Нажал — подставилось. */
-const CAT_POOL = () => {
-  const seen = new Set(), out = [];
-  const add = n => { const k = norm(n); if(!n || isBase(n) || seen.has(k)) return; seen.add(k); out.push(n); };
-  for(const c of allCards) for(const it of [...(c.items || []), ...(c.next?.items || [])]) add(it.n);   // свои
-  COMMON.forEach(add); Object.values(MCC_GROUPS).forEach(g => add(g.label));
+const CAT_POOL = (kind) => {
+  const seen=new Set(), out=[];
+  const add=n=>{const k=norm(n); if(!k||seen.has(k))return;seen.add(k);out.push(n);};
+  if(kind==="bank"){COMMON.forEach(add);["Кино","Рестораны","Путешествия","Книги","Животные","Связь"].forEach(add);for(const c of allCards)for(const it of [...(c.items||[]),...(c.next?.items||[])])add(it.n);Object.values(MCC_GROUPS).forEach(g=>add(g.label));}
+  else {const examples=kind==="goods"?["Молоко","Яйца","Хлеб","Сметана","Творог","Йогурт","Сыр","Шоколад","Печенье","Сок","Кофе","Чай","Макароны","Рис","Яблоки","Бананы","Курица","Мороженое"]:["Овощи и фрукты","Молочные продукты","Мясо и птица","Рыба и морепродукты","Хлеб и выпечка","Сладости","Шоколад","Напитки","Бакалея","Замороженные продукты","Готовая еда","Бытовая химия","Товары для животных"];examples.forEach(add);for(const sh of looseDoc().shops||[])for(const it of sh.fav?.[kind]||[])add(it.n);}
   return out;
 };
-let catBox = null;
-function drawCatSuggest(input){
-  const row = input.closest(".erow"); if(!row) return;
-  const q = norm(input.value.trim());
-  if(isBase(input.value)) return hideCatSuggest();
-  const taken = new Set([...document.querySelectorAll('#edRows [data-f="n"]')].filter(x => x !== input).map(x => norm(x.value.trim())));
-  const list = CAT_POOL().filter(n => !taken.has(norm(n)) && (!q || norm(n).includes(q)) && norm(n) !== q).slice(0, 8);
-  if(!list.length) return hideCatSuggest();
-  if(!catBox){ catBox = document.createElement("div"); catBox.className = "cat-sug"; catBox.setAttribute("role","listbox");
-    catBox.addEventListener("pointerdown", e => e.preventDefault());   // не теряем фокус в поле
-    catBox.addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if(!b || !catBox._input) return;
-      const inp = catBox._input; inp.value = b.dataset.cat; inp.dispatchEvent(new Event("input", { bubbles: true }));
-      hideCatSuggest(); inp.closest(".erow")?.querySelector('[data-f="p"]')?.focus(); track("cat_pick"); }); }
-  catBox._input = input;
-  catBox.innerHTML = list.map(n => `<button type="button" data-cat="${esc(n)}">${esc(n)}</button>`).join("");
-  if(catBox.previousElementSibling !== row){ row.after(catBox); if(!reduceMo()) catBox.animate([{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "ease-out" }); }
+let catBox=null, catIndex=-1;
+function drawCatSuggest(input, all=false){
+  const field=input.closest(".ed-category"); if(!field||input.hidden)return hideCatSuggest();
+  const q=all?"":norm(input.value), kind=input.dataset.combo;
+  const taken=new Set([...input.closest("#edRows, .favrows").querySelectorAll("input[data-combo]")].filter(x=>x!==input).map(x=>norm(x.value)));
+  const list=CAT_POOL(kind).filter(n=>!taken.has(norm(n))&&(!q||norm(n).includes(q))).slice(0,all?60:24);
+  if(!list.length)return hideCatSuggest();
+  if(catBox?._input!==input)hideCatSuggest();
+  if(!catBox){catBox=document.createElement("div");catBox.id="categoryOptions";catBox.className="cat-sug";catBox.setAttribute("role","listbox");
+    catBox.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")e.preventDefault();});
+    catBox.addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b)pickCategory(b.dataset.cat);});
+  }
+  catBox._input=input;catIndex=-1;input.setAttribute("aria-expanded","true");input.setAttribute("aria-controls","categoryOptions");
+  catBox.innerHTML=list.map((n,i)=>`<button type="button" role="option" aria-selected="false" id="categoryOption${i}" tabindex="-1" data-cat="${esc(n)}"><span aria-hidden="true">${cashbackIcon(n)}</span><span>${esc(n)}</span></button>`).join("");
+  field.appendChild(catBox);
 }
-function hideCatSuggest(){ catBox?.remove(); if(catBox) catBox._input = null; }
-document.addEventListener("focusin", e => { if(e.target.matches?.('#edRows [data-f="n"]')) drawCatSuggest(e.target); });
-document.addEventListener("input", e => { if(e.target.matches?.('#edRows [data-f="n"]')) drawCatSuggest(e.target); });
-document.addEventListener("focusout", e => { if(e.target.matches?.('#edRows [data-f="n"]')) setTimeout(() => { if(!document.activeElement?.matches?.('#edRows [data-f="n"]')) hideCatSuggest(); }, 120); });
+function hideCatSuggest(){if(catBox?._input){catBox._input.setAttribute("aria-expanded","false");catBox._input.removeAttribute("aria-controls");catBox._input.removeAttribute("aria-activedescendant");}catBox?.remove();catBox=null;catIndex=-1;}
+function pickCategory(name){const input=catBox?._input;if(!input)return;input.value=name;input.dispatchEvent(new Event("input",{bubbles:true}));hideCatSuggest();input.closest(".erow")?.querySelector("[data-f=p]")?.focus();track("cat_pick");}
+document.addEventListener("focusin",e=>{if(e.target.matches?.("input[data-combo]"))drawCatSuggest(e.target,true);});
+document.addEventListener("input",e=>{if(e.target.matches?.("input[data-combo]")){e.target.closest(".category-input").querySelector(".category-icon").textContent=e.target.value?cashbackIcon(e.target.value):"🏷️";drawCatSuggest(e.target);}});
+document.addEventListener("focusout",e=>{if(e.target.matches?.("input[data-combo]"))setTimeout(()=>{if(!document.activeElement?.closest?.(".ed-category"))hideCatSuggest();},180);});
+document.addEventListener("pointerdown",e=>{if(e.target.closest?.("[data-cat-toggle]"))e.preventDefault();});
+document.addEventListener("click",e=>{const b=e.target.closest?.("[data-cat-toggle]");if(!b){if(!e.target.closest?.(".ed-category"))hideCatSuggest();return;}const input=b.closest(".ed-category").querySelector("input[data-combo]");if(catBox?._input===input){hideCatSuggest();return;}input.focus();drawCatSuggest(input,true);});
+document.addEventListener("keydown",e=>{const input=e.target;if(!input.matches?.("input[data-combo]"))return;if(e.key==="Escape"&&catBox?._input===input){e.preventDefault();e.stopPropagation();hideCatSuggest();return;}if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(catBox?._input!==input)drawCatSuggest(input,true);const options=catBox?.querySelectorAll("[data-cat]");if(!options?.length)return;catIndex=catIndex<0?(e.key==="ArrowDown"?0:options.length-1):(catIndex+(e.key==="ArrowDown"?1:-1)+options.length)%options.length;options.forEach((b,i)=>b.setAttribute("aria-selected",String(i===catIndex)));input.setAttribute("aria-activedescendant",options[catIndex].id);options[catIndex].scrollIntoView({block:"nearest"});}else if(e.key==="Enter"&&catBox?._input===input){e.preventDefault();if(catIndex>=0)pickCategory(catBox.querySelectorAll("[data-cat]")[catIndex].dataset.cat);else{hideCatSuggest();input.closest(".erow")?.querySelector("[data-f=p]")?.focus();}}},true);
 
 /* ---------- 4. тур после первой карты ----------
    Затемнение с «окошком» вокруг нужного места и стеклянная плашка с одной фразой. Окошко плавно переезжает. */
