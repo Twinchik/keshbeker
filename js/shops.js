@@ -189,20 +189,6 @@ $("#shopList").addEventListener("click",e=>{
 $("#shopList").addEventListener("keydown",e=>{
   if((e.key==="Enter"||e.key===" ") && e.target.matches(".shop.tap")){ e.preventDefault(); openShop(e.target.dataset.editShop); }
 });
-// нажатие на рамку магазина: от пальца расходится затемнение
-$("#shopList").addEventListener("pointerdown",e=>{
-  const li=e.target.closest(".shop.tap"); if(!li || e.target.closest(".offer[data-card]")) return;
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const r=li.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
-  const size=2*Math.hypot(Math.max(x,r.width-x), Math.max(y,r.height-y));
-  const rip=document.createElement("span"); rip.className="ripple";
-  rip.style.cssText=`left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px`;
-  li.appendChild(rip);
-  const t0=performance.now();
-  const end=()=>{ removeEventListener("pointerup",end); removeEventListener("pointercancel",end);
-    setTimeout(()=>{ rip.classList.add("out"); setTimeout(()=>rip.remove(),350); }, Math.max(0,250-(performance.now()-t0))); };
-  addEventListener("pointerup",end); addEventListener("pointercancel",end);
-});
 // добавить / изменить магазин: на карте магазина пишется его название
 function openShop(name="", isNew, mode="cashback"){
   const ld=looseDoc(); const cur=(ld.shops||[]).find(x=>norm(x.n)===norm(name||"")) || null;
