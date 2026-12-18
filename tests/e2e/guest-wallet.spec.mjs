@@ -462,3 +462,42 @@ test('единое поле категорий и товаров суперма�
   await expect(page.locator('#shGoods [data-f=n]')).toHaveValue('Молоко');
   await expect(page.locator('#shP')).toHaveValue('4');
 });
+
+test('супермаркеты: категории внутри цветной карты, управление на всю ширину снизу',async({page})=>{
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto'])localStorage.setItem('cashbacker-'+key,'1');
+    if(!localStorage.getItem('cashbacker-local-cards-v1'))localStorage.setItem('cashbacker-local-cards-v1',JSON.stringify([{id:'_shops',kind:'shops',items:[],shops:[
+      {n:'Дикси',prog:'Дикси',p:2,fav:{month:'2026-11',cats:[{n:'Хуторок',p:15},{n:'Большие цитрусы',p:10},{n:'Фрукты и овощи замороженные',p:10}],goods:[{n:'Молоко',p:7}]}},
+      {n:'Пятёрочка',prog:'Пятёрочка',p:5,style:'white',fav:{month:'2026-10',cats:[{n:'Шоколад',p:20}],goods:[]}},
+      {n:'Перекрёсток',prog:'Перекрёсток',p:3}
+    ]}]));
+  });
+  await page.goto('/');
+  await page.getByRole('tab',{name:'Супермаркеты'}).click();
+  await expect(page.locator('.shop .lcard')).toHaveCount(3);
+  const dixie=page.locator('.shop[data-edit-shop="Дикси"]');
+  const colored=dixie.locator('.lcard'), controls=dixie.locator('.shop-actions');
+  await expect(colored.locator('.fchip')).toHaveCount(4);
+  await expect(colored).toContainText('Молоко');
+  await expect(colored).not.toContainText('Любимое в');
+  await expect(page.locator('.lcard[data-edit-shop="Пятёрочка"] .lc-stale')).toBeVisible();
+  for(const width of [320,390,480,768]){
+    await page.setViewportSize({width,height:844});
+    const geo=await dixie.evaluate(el=>{
+      const card=el.querySelector('.lcard'),actions=el.querySelector('.shop-actions'),edit=actions.querySelector('[data-edit-shop]'),gear=actions.querySelector('[data-shop-settings]');
+      const a=card.getBoundingClientRect(),b=actions.getBoundingClientRect(),c=edit.getBoundingClientRect(),d=gear.getBoundingClientRect();
+      return {aligned:Math.abs(a.left-b.left)<1&&Math.abs(a.right-b.right)<1&&Math.abs(a.left-c.left)<1&&Math.abs(a.right-d.right)<1,below:b.top>=a.bottom,fit:card.scrollWidth<=card.clientWidth+1&&actions.scrollWidth<=actions.clientWidth+1,gear:d.width,allInside:[...card.querySelectorAll('.fchip')].every(x=>x.getBoundingClientRect().right<=a.right)};
+    });
+    expect(geo).toEqual({aligned:true,below:true,fit:true,gear:44,allInside:true});
+  }
+  await controls.locator('[data-edit-shop]').click();
+  await expect(page.locator('#shFavBox')).toBeVisible();
+  await expect(page.locator('#shName')).toBeHidden();
+  await page.locator('#shCancel').click();
+  await controls.locator('[data-shop-settings]').click();
+  await expect(page.locator('#shName')).toBeVisible();
+  await expect(page.locator('#shFavBox')).toBeHidden();
+  await page.locator('#shCancel').click();
+  await colored.click();
+  await expect(page.locator('#shFavBox')).toBeVisible();
+});

@@ -601,3 +601,21 @@ html.scroll-lock,html.scroll-lock body{overflow:hidden!important}
 
 /* Отдельный редактор кешбека */
 .card-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.card-actions [data-settings]{padding:10px 12px}.ed-category{display:flex;min-width:0;flex-direction:column;gap:5px}.category-input{position:relative;display:flex;align-items:center;min-width:0}.category-input .in{padding-left:34px;padding-right:32px;font-size:16px;min-height:44px}.category-icon{position:absolute;left:10px;font-size:16px;pointer-events:none}.category-arrow{position:absolute;right:2px;top:0;bottom:0;display:grid;place-items:center;width:30px;border:0;background:transparent;color:var(--muted);cursor:pointer;padding:0}.category-arrow svg{transition:transform .15s}.category-input:has(input[aria-expanded=true]) .category-arrow svg{transform:rotate(180deg)}.shop-actions{justify-content:flex-end}.shop-actions [data-shop-settings]{padding:10px 12px}.ed-percent{position:relative;min-width:0}.ed-percent .in{padding-right:21px}.ed-percent span{position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}#edRows .erow,#shFavBox .erow{grid-template-columns:minmax(0,1fr) 76px 30px;align-items:start}#edRows .erow .x,#shFavBox .erow .x{height:44px}@media (max-width:400px){#edRows .erow,#shFavBox .erow{grid-template-columns:minmax(0,1fr) 65px 28px}}
+
+/* Карточка супермаркета: любимое внутри цветного фона, управление ниже. */
+.shop .lcard{max-width:none;aspect-ratio:auto;min-height:84px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:14px;padding:14px;cursor:pointer;font:inherit}
+.shop .lc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.shop .lc-prog{position:static;flex:1;min-width:0;font-size:19px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.shop .lc-p{flex:none;font-size:24px;line-height:1.2;white-space:nowrap}
+.shop .lcard.photo{background-image:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.58)),var(--c-bg)}
+.shop .lcard .favs{width:100%;gap:8px}
+.shop .lcard .fchip{max-width:100%;color:#fff;background:rgba(0,0,0,.55);border-color:rgba(255,255,255,.25);font-size:13px;line-height:1.35;overflow-wrap:anywhere;white-space:normal}
+.shop .lcard .fchip b{color:#a1ffc0;white-space:nowrap}
+.shop .lcard .fchip.old{opacity:.75}
+.shop .lc-stale,.shop .lc-no-card{font-size:12px;line-height:1.35;text-align:left}
+.shop .lc-stale{background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:6px 8px;align-self:flex-start;max-width:100%}
+.shop .shop-actions{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;width:100%;align-items:stretch}
+.shop .shop-actions .btn{min-height:44px;min-width:0;justify-content:center;text-align:center;padding:8px 10px}
+.shop .shop-actions [data-edit-shop]{white-space:normal;line-height:1.2}
+.shop .shop-actions [data-shop-settings]{padding:0;width:44px}
+@media (max-width:360px){.shop .lcard{padding:12px}.shop .lc-prog{font-size:17px}.shop .lc-p{font-size:22px}.shop .shop-actions .btn{font-size:13px}}
