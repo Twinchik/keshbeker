@@ -46,7 +46,7 @@ if(!window.KESHBEKER_NATIVE && "serviceWorker" in navigator) navigator.serviceWo
 
 // Liquid Glass при нажатии: кнопка раздувается, в месте касания светится, и чуть тянется за пальцем
 document.addEventListener("pointerdown", e => {
-  const b = e.target.closest(".btn"); if(!b || b.disabled) return;
+  const b = e.target.closest(".btn"); if(!b || b.disabled || b.closest("#shopList .shop")) return;
   const r = b.getBoundingClientRect();
   const at = ev => { b.style.setProperty("--x", (ev.clientX - r.left) + "px"); b.style.setProperty("--y", (ev.clientY - r.top) + "px"); };
   at(e); b.classList.add("down");

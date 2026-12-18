@@ -501,3 +501,33 @@ test('супермаркеты: категории внутри цветной �
   await colored.click();
   await expect(page.locator('#shFavBox')).toBeVisible();
 });
+
+test('касание и прокрутка карточки супермаркета без затемнения и ложного эффекта нажатия',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto'])localStorage.setItem('cashbacker-'+key,'1');
+    localStorage.setItem('cashbacker-local-cards-v1',JSON.stringify([{id:'_shops',kind:'shops',items:[],shops:[{n:'Дикси',prog:'Дикси',p:2,fav:{month:'2026-11',cats:[{n:'Соки',p:10}],goods:[]}}]}]));
+  });
+  await page.goto('/');
+  await page.getByRole('tab',{name:'Супермаркеты'}).click();
+  const shop=page.locator('.shop[data-edit-shop="Дикси"]');
+  await expect(shop).toBeVisible();
+  for(const target of [shop.locator('.lcard'),shop.locator('.shop-actions [data-edit-shop]'),shop.locator('[data-shop-settings]')]){
+    const rect=await target.boundingBox();
+    const event={pointerId:8,pointerType:'touch',isPrimary:true,clientX:rect.x+10,clientY:rect.y+10,button:0,buttons:1};
+    await target.dispatchEvent('pointerdown',event);
+    await expect(shop.locator('.ripple, .btn.down')).toHaveCount(0);
+    await target.dispatchEvent('pointermove',{...event,clientY:event.clientY+35});
+    await target.dispatchEvent('pointercancel',{...event,buttons:0});
+    await expect(shop.locator('.ripple, .btn.down')).toHaveCount(0);
+    await expect(page.locator('#shForm')).toHaveCount(0);
+  }
+  await shop.locator('.lcard').click();
+  await expect(page.locator('#shFavBox')).toBeVisible();
+  await page.locator('#shCancel').click();
+  await shop.locator('.shop-actions [data-edit-shop]').click();
+  await expect(page.locator('#shFavBox')).toBeVisible();
+  await page.locator('#shCancel').click();
+  await shop.locator('[data-shop-settings]').click();
+  await expect(page.locator('#shName')).toBeVisible();
+});
