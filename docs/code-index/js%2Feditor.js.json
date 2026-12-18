@@ -53,7 +53,6 @@
     {"name":"done","type":"arrow","file":"js/editor.js","start":269,"end":269,"signature":"done(val)","description":"","tests":[]},
     {"name":"onclick","type":"arrow","file":"js/editor.js","start":270,"end":270,"signature":"onclick()","description":"","tests":[]},
     {"name":"onclick","type":"arrow","file":"js/editor.js","start":271,"end":271,"signature":"onclick()","description":"","tests":[]},
-    {"name":"cashbackIcon","type":"function","file":"js/editor.js","start":277,"end":299,"signature":"cashbackIcon(name)","description":"","tests":[]},
-    {"name":"categoryField","type":"function","file":"js/editor.js","start":300,"end":303,"signature":"categoryField(name, kind, id = …)","description":"","tests":[]}
+    {"name":"categoryField","type":"function","file":"js/editor.js","start":277,"end":280,"signature":"categoryField(name, kind, id = …)","description":"","tests":[]}
   ]
 }

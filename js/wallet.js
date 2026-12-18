@@ -236,7 +236,7 @@ function renderDetail(){
 const cap = t => t ? t[0].toUpperCase()+t.slice(1) : t;
 const GEN = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 const genMonth = m => { const [,mm]=String(m||"").split("-"); return mm ? GEN[+mm-1] : ""; };
-function rowsHTML(items,max){ return items.map(it=>`<li class="row"><span class="n"><span aria-hidden="true">${cashbackIcon(it.n)} </span><span>${esc(it.n)}</span></span><span class="p">${fmtP(it.p)}</span><span class="bar"><i style="width:${Math.min(100,it.p/max*100)}%"></i></span></li>`).join("") || `<li class="hint">Кешбек пока не добавлен</li>`; }
+function rowsHTML(items,max){ return items.map(it=>`<li class="row"><span class="n"><span>${esc(it.n)}</span></span><span class="p">${fmtP(it.p)}</span><span class="bar"><i style="width:${Math.min(100,it.p/max*100)}%"></i></span></li>`).join("") || `<li class="hint">Кешбек пока не добавлен</li>`; }
 function relTime(ts){
   const d=new Date(ts), n=new Date(); const days=Math.floor((new Date(n.toDateString())-new Date(d.toDateString()))/864e5);
   if(days<=0) return "сегодня"; if(days===1) return "вчера"; return d.toLocaleDateString("ru-RU",{day:"numeric",month:"long"});

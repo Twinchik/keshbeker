@@ -389,8 +389,10 @@ test('редактор кешбека и настройки карты разд�
   for(const id of ['edBank','edLabel','edSw','edPhPrev','edDel'])await expect(page.locator('#'+id)).toBeHidden();
   await expect(page.locator('#edScan')).toBeVisible();
   const category=page.locator('#edN0');
+  await expect(page.locator('#edRows .category-icon')).toHaveCount(0);
   await expect(category).toHaveValue('Аптеки');
   await category.fill('Так');
+  await expect(page.getByRole('option',{name:'Такси',exact:true})).toHaveText('Такси');
   await page.getByRole('option',{name:'Такси',exact:true}).click();
   await expect(category).toHaveValue('Такси');
   await page.locator('#edP0').fill('12');
@@ -398,6 +400,7 @@ test('редактор кешбека и настройки карты разд�
   await page.locator('#edN1').fill('Моя категория');
   await page.locator('#edP1').fill('6');
   await page.locator('#edForm button[type=submit]').click();
+  await expect(page.locator('.row .n').filter({hasText:'Такси'}).first()).toHaveText('Такси');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('cashbacker-local-cards-v1')).find(x=>x.id==='demo'));
   expect(saved).toMatchObject({bank:'Учебный банк',label:'Black',style:'blue',order:4,items:[{n:'Такси',p:12},{n:'Моя категория',p:6}],next:{month:'2026-12',items:[{n:'Кино',p:10}]},shops:[{n:'Дикси',p:3}]});
   await page.locator('[data-settings]').click();
@@ -434,11 +437,14 @@ test('единое поле категорий и товаров суперма�
   await page.locator('[data-add=cats]').click();
   const cat=page.locator('#shCats [data-f=n]');
   await cat.fill('Молоч');
+  await expect(page.locator('#shFavBox .category-icon')).toHaveCount(0);
+  await expect(page.getByRole('option',{name:'Молочные продукты',exact:true})).toHaveText('Молочные продукты');
   await page.getByRole('option',{name:'Молочные продукты',exact:true}).click();
   await expect(cat).toHaveValue('Молочные продукты');
   await page.locator('#shCats [data-f=p]').fill('10');
   await page.locator('[data-add=goods]').click();
   await page.locator('#shGoods [data-f=n]').fill('Молоко');
+  await expect(page.locator('#shGoods .category-icon')).toHaveCount(0);
   await page.locator('#shGoods [data-f=p]').fill('15');
   await page.locator('#shForm button[type=submit]').click();
   await page.locator('.lcard[data-edit-shop="Пятёрочка"]').click();
