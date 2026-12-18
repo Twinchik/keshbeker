@@ -78,13 +78,13 @@ function drawCatSuggest(input, all=false){
     catBox.addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b)pickCategory(b.dataset.cat);});
   }
   catBox._input=input;catIndex=-1;input.setAttribute("aria-expanded","true");input.setAttribute("aria-controls","categoryOptions");
-  catBox.innerHTML=list.map((n,i)=>`<button type="button" role="option" aria-selected="false" id="categoryOption${i}" tabindex="-1" data-cat="${esc(n)}"><span aria-hidden="true">${cashbackIcon(n)}</span><span>${esc(n)}</span></button>`).join("");
+  catBox.innerHTML=list.map((n,i)=>`<button type="button" role="option" aria-selected="false" id="categoryOption${i}" tabindex="-1" data-cat="${esc(n)}"><span>${esc(n)}</span></button>`).join("");
   field.appendChild(catBox);
 }
 function hideCatSuggest(){if(catBox?._input){catBox._input.setAttribute("aria-expanded","false");catBox._input.removeAttribute("aria-controls");catBox._input.removeAttribute("aria-activedescendant");}catBox?.remove();catBox=null;catIndex=-1;}
 function pickCategory(name){const input=catBox?._input;if(!input)return;input.value=name;input.dispatchEvent(new Event("input",{bubbles:true}));hideCatSuggest();input.closest(".erow")?.querySelector("[data-f=p]")?.focus();track("cat_pick");}
 document.addEventListener("focusin",e=>{if(e.target.matches?.("input[data-combo]"))drawCatSuggest(e.target,true);});
-document.addEventListener("input",e=>{if(e.target.matches?.("input[data-combo]")){e.target.closest(".category-input").querySelector(".category-icon").textContent=e.target.value?cashbackIcon(e.target.value):"🏷️";drawCatSuggest(e.target);}});
+document.addEventListener("input",e=>{if(e.target.matches?.("input[data-combo]")){drawCatSuggest(e.target);}});
 document.addEventListener("focusout",e=>{if(e.target.matches?.("input[data-combo]"))setTimeout(()=>{if(!document.activeElement?.closest?.(".ed-category"))hideCatSuggest();},180);});
 document.addEventListener("pointerdown",e=>{if(e.target.closest?.("[data-cat-toggle]"))e.preventDefault();});
 document.addEventListener("click",e=>{const b=e.target.closest?.("[data-cat-toggle]");if(!b){if(!e.target.closest?.(".ed-category"))hideCatSuggest();return;}const input=b.closest(".ed-category").querySelector("input[data-combo]");if(catBox?._input===input){hideCatSuggest();return;}input.focus();drawCatSuggest(input,true);});

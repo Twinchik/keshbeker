@@ -274,30 +274,7 @@ function openColorPicker(start, bank){
   });
 }
 
-function cashbackIcon(name){
-  const n=norm(name);
-  if(isBase(n)) return "💳"; if(/молок|сыр|сметан|йогурт|творог|кефир/.test(n)) return "🥛"; if(/овощ|фрукт|ягод|яблок|банан/.test(n)) return "🍎"; if(/рыб|морепродукт/.test(n)) return "🐟"; if(/мяс|птиц|куриц|колбас/.test(n)) return "🍗"; if(/хлеб|выпечк|булоч|пирож/.test(n)) return "🥐"; if(/шоколад|конфет|сладост|печень/.test(n)) return "🍫"; if(/сок|напит|вод[аы]|чай/.test(n)) return "🧃"; if(/бакале|круп|макарон/.test(n)) return "🍝"; if(/замороз|морожен/.test(n)) return "❄️"; if(/бытов|гигиен/.test(n)) return "🧴";
-  if(/фастфуд|бургер|пицц/.test(n)) return "🍔";
-  if(/кафе|ресторан|кофе|доставка еды/.test(n)) return "🍽️";
-  if(/аптек|медицин|здоров/.test(n)) return "💊";
-  if(/супермаркет|продукт|пятероч|перекрест|дикси|магнит/.test(n)) return "🛒";
-  if(/такси/.test(n)) return "🚕";
-  if(/азс|топлив|заправ|бензин/.test(n)) return "⛽";
-  if(/транспорт|метро|проезд/.test(n)) return "🚇";
-  if(/кино|развлеч|театр|концерт/.test(n)) return "🎬";
-  if(/маркетплейс|магазин|покупк|озон|wildberries/.test(n)) return "🛍️";
-  if(/одежд|обув/.test(n)) return "👕";
-  if(/красот|косметик/.test(n)) return "💄";
-  if(/спорт|фитнес/.test(n)) return "🏃";
-  if(/дом|ремонт|строит/.test(n)) return "🏠";
-  if(/электрон|техник/.test(n)) return "📱";
-  if(/путешеств|авиа|отел/.test(n)) return "✈️";
-  if(/книг|образован/.test(n)) return "📚";
-  if(/животн|зоо/.test(n)) return "🐾";
-  if(/связь|интернет/.test(n)) return "📶";
-  return "🏷️";
-}
 function categoryField(name, kind, id=""){
   const placeholder=kind==="goods"?"Название товара":"Категория";
-  return `<div class="ed-category"><div class="category-input"><span class="category-icon" aria-hidden="true">${name?cashbackIcon(name):"🏷️"}</span><input class="in" data-f="n" data-combo="${kind}" ${id?'id="'+esc(id)+'"':""} placeholder="${placeholder}" value="${esc(name||"")}" aria-label="Название" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off"><button type="button" class="category-arrow" data-cat-toggle aria-label="Показать варианты" tabindex="-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>`;
+  return `<div class="ed-category"><div class="category-input"><input class="in" data-f="n" data-combo="${kind}" ${id?'id="'+esc(id)+'"':""} placeholder="${placeholder}" value="${esc(name||"")}" aria-label="Название" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off"><button type="button" class="category-arrow" data-cat-toggle aria-label="Показать варианты" tabindex="-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>`;
 }
