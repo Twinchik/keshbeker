@@ -163,21 +163,21 @@ function renderShops(){
 }
 function shopItemHTML(g){
     const o=g.own;
-    const own = o ? (o.prog
-        ? `<button type="button" class="lcard${o.photo?" photo":""}" data-edit-shop="${esc(g.n)}" style="${shopVars(o,g.n)}" aria-label="Изменить ${esc(g.n)}"><span class="lc-prog">${esc(g.n)}</span><span class="lc-p">${o.p!=null?fmtP(o.p):"карта"}</span></button>`
-        : `<button type="button" class="lcard none" data-edit-shop="${esc(g.n)}" aria-label="Изменить ${esc(g.n)}"><span class="lc-prog">Без своей карты</span><span class="lc-p">${o.p!=null?fmtP(o.p):""}</span></button>`)
-      : `<button type="button" class="offer add" data-newshop="${esc(g.n)}">+ карта магазина</button>`;
-    const offers = g.offers.length ? `<div class="offers"><span class="off-lbl">Банки:</span>${g.offers.map(x=>`<button type="button" class="offer" data-shop="${esc(x.n)}" data-card="${x.card.id}" aria-label="${esc(x.card.bank)} ${fmtP(x.p)}"><i style="${cardVars(x.card)}"></i>${esc(x.card.bank)} <b>${fmtP(x.p)}</b></button>`).join("")}</div>` : "";
     let favs="";
     if(o && o.fav && ((o.fav.cats||[]).length||(o.fav.goods||[]).length)){
       const stale=o.fav.month!==nowMonth();
       const chip=(x,t)=>`<span class="fchip${stale?" old":""}" title="${t}">${t==="товар"?"★ ":""}${esc(x.n)}${x.p!=null?` <b>${fmtP(x.p)}</b>`:""}</span>`;
-      favs=`<div class="favs"><button type="button" class="fav-h" data-edit-shop="${esc(g.n)}">${stale?`<span class="stale-t">Любимое за ${esc(monthOnly(o.fav.month))} — обнови</span>`:`Любимое в ${esc(monthPrep(o.fav.month))}`}</button>
-        <div class="fchips">${(o.fav.cats||[]).map(x=>chip(x,"категория")).join("")}${(o.fav.goods||[]).map(x=>chip(x,"товар")).join("")}</div></div>`;
-    } else if(o){ favs=`<button type="button" class="offer add" data-edit-shop="${esc(g.n)}">+ любимые категории и товары</button>`; }
-    // свой магазин — вся рамка нажимается и открывает его настройки
+      favs=`<span class="favs">${stale?`<span class="lc-stale">Категории за ${esc(monthOnly(o.fav.month))} · обнови кешбек</span>`:""}<span class="fchips">${(o.fav.cats||[]).map(x=>chip(x,"категория")).join("")}${(o.fav.goods||[]).map(x=>chip(x,"товар")).join("")}</span></span>`;
+    }
+    const own = o ? `<button type="button" class="lcard${o.photo?" photo":""}${o.prog?"":" none"}" data-edit-shop="${esc(g.n)}" style="${shopVars(o,g.n)}" aria-label="Изменить ${esc(g.n)}">
+      <span class="lc-head"><span class="lc-prog">${esc(g.n)}</span><span class="lc-p">${o.p!=null?fmtP(o.p):o.prog?"карта":""}</span></span>
+      ${!o.prog?`<span class="lc-no-card">Без своей карты</span>`:""}${favs}</button>`
+      : `<button type="button" class="offer add" data-newshop="${esc(g.n)}">+ карта магазина</button>`;
+    const offers = g.offers.length ? `<div class="offers"><span class="off-lbl">Банки:</span>${g.offers.map(x=>`<button type="button" class="offer" data-shop="${esc(x.n)}" data-card="${x.card.id}" aria-label="${esc(x.card.bank)} ${fmtP(x.p)}"><i style="${cardVars(x.card)}"></i>${esc(x.card.bank)} <b>${fmtP(x.p)}</b></button>`).join("")}</div>` : "";
+    // Карточка и кнопки используют всю ширину; банковские предложения остаются отдельными.
     const tap = o ? ` data-edit-shop="${esc(g.n)}" role="button" tabindex="0" aria-label="Изменить ${esc(g.n)}"` : "";
-    return `<li class="shop${o?" tap":""}"${tap}>${o&&o.prog?"":`<div class="shop-h"><strong>${esc(g.n)}</strong></div>`}${own}${o?`<div class="card-actions shop-actions"><button class="btn" type="button" data-edit-shop="${esc(g.n)}">％ Изменить кешбек</button><button class="btn" type="button" data-shop-settings="${esc(g.n)}" aria-label="Настройки супермаркета" title="Настройки супермаркета"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg></button></div>`:""}${favs}${offers}</li>`;
+    return `<li class="shop${o?" tap":""}"${tap}>${o?"":`<div class="shop-h"><strong>${esc(g.n)}</strong></div>`}${own}${offers}${o?`<div class="card-actions shop-actions"><button class="btn" type="button" data-edit-shop="${esc(g.n)}">% Изменить кешбек</button><button class="btn" type="button" data-shop-settings="${esc(g.n)}" aria-label="Настройки супермаркета" title="Настройки супермаркета"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg></button></div>`:""}</li>`;
+    
 }
 $("#shopQ").addEventListener("input",renderShops);
 $("#shopList").addEventListener("click",e=>{

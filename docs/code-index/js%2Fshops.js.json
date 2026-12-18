@@ -25,7 +25,7 @@
     {"name":"productHTML","type":"function","file":"js/shops.js","start":142,"end":152,"signature":"productHTML(q)","description":"","tests":[]},
     {"name":"renderShops","type":"function","file":"js/shops.js","start":153,"end":163,"signature":"renderShops()","description":"","tests":[]},
     {"name":"shopItemHTML","type":"function","file":"js/shops.js","start":164,"end":181,"signature":"shopItemHTML(g)","description":"","tests":[]},
-    {"name":"chip","type":"arrow","file":"js/shops.js","start":174,"end":174,"signature":"chip(x, t)","description":"","tests":[]},
+    {"name":"chip","type":"arrow","file":"js/shops.js","start":169,"end":169,"signature":"chip(x, t)","description":"","tests":[]},
     {"name":"end","type":"arrow","file":"js/shops.js","start":202,"end":203,"signature":"end()","description":"","tests":[]},
     {"name":"openShop","type":"function","file":"js/shops.js","start":207,"end":308,"signature":"openShop(name = …, isNew, mode = …)","description":"","tests":[]},
     {"name":"drawLook","type":"arrow","file":"js/shops.js","start":239,"end":247,"signature":"drawLook()","description":"","tests":[]},
