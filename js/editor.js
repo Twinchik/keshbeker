@@ -96,7 +96,7 @@ function openEditor(card, startTab="cur", mode="cashback"){
   const scanBtn=$("#edScan"), scanNote=$("#edScanNote"), scanLab=scanBtn.querySelector(".scan-t"), scanLab0=scanLab.textContent;
   const note=(t,bad)=>{ scanNote.hidden=!t; scanNote.textContent=t||""; scanNote.classList.toggle("bad",!!bad); };
   $("#edScanIn").onchange=async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f||scanBtn.classList.contains("busy")) return;
-    const me=editing; scanBtn.classList.add("busy"); note("");
+    const me=editing; track("scan_start"); scanBtn.classList.add("busy"); note("");
     const pr=(t,p)=>{ scanLab.textContent=t; scanBtn.style.setProperty("--pr",Math.round(p*100)+"%"); };
     let res=null;
     try{ res=await scanCashback(f,(st,p)=> st==="read" ? pr(`Читаю скриншот… ${Math.round(p*100)}%`, .3+p*.7) : pr("Готовлю распознавание…", p*.3)); }catch(err){ console.warn(err); }
@@ -131,9 +131,16 @@ function openEditor(card, startTab="cur", mode="cashback"){
     const currentChanged=JSON.stringify(items)!==JSON.stringify(cleanItems(card?.items)), nextChanged=JSON.stringify(next)!==JSON.stringify(card?.next??null), keepNext=!!next;
     const appearance={bank:$("#edBank").value.trim()||"Карта",label:$("#edLabel").value.trim(),style:editing.style,photo:editing.photo||null,custom:editing.custom||null};
     const c=mode==="settings"?{...card,...appearance}:mode==="cashback"?{...card,items:currentChanged?items:card.items,next,month:currentChanged||(!nextChanged&&tab==="cur")?nowMonth():card.month,updatedAt:Date.now()}:{id:editing.id,...appearance,order:editing.order??0,month:nowMonth(),shops:editing.shops||[],items,next,sample:false,updatedAt:Date.now()};
-    const wasNew=editing.isNew; track(wasNew?"card_add":"card_edit"); if(mode!=="settings"&&keepNext) track("next_month");
+    const wasNew=editing.isNew, previousCount=cards.length;
     if(editing.guide) guideEnd?.(true);
-    closeEditor(); putCard(c); selected=c.id; render(); if(wasNew) maybeTour(); await store.save(c); };
+    closeEditor(); putCard(c); selected=c.id; render(); if(wasNew) maybeTour();
+    if(await store.save(c)){
+      track(wasNew?"card_add":"card_edit");
+      if(wasNew && previousCount===0) track("first_card");
+      if(wasNew && previousCount===1) track("multiple_cards");
+      if(mode!=="settings" && keepNext && nextChanged) track("next_month");
+    }
+  };
   s.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#phScrim")) closeEditor(); });
   if(guided) startGuide();
 }

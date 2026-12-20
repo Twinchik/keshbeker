@@ -58,6 +58,19 @@
   </section>
   <button type="button" class="trash-link" id="trashBtn" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Корзина <b id="trashCount">0</b></button>
   <p class="status" id="status"></p>
+  <section id="metricsSettings" class="metrics-settings" aria-label="Настройки статистики" hidden>
+    <button type="button" class="linkbtn" id="metricsToggle" hidden>Настройки статистики</button>
+    <div id="metricsPanel" hidden>
+      <strong>Поможешь улучшить Кешбекер?</strong>
+      <p>Если разрешишь, Яндекс Метрика будет собирать статистику посещений, устройств и действий с помощью cookies и идентификаторов браузера. События не содержат данных карт, запросов, скриншотов и сообщений. Запись экрана отключена.</p>
+      <p>Выбор можно изменить в профиле. <a id="metricsPrivacy" target="_blank" rel="noopener noreferrer">Конфиденциальность Яндекса</a></p>
+      <div class="metrics-actions">
+        <button type="button" class="btn ghost" id="metricsDecline">Не разрешать</button>
+        <button type="button" class="btn ghost" id="metricsAllow">Разрешить</button>
+      </div>
+    </div>
+    <div id="metricsNotice" role="status"></div>
+  </section>
   </div>
 </div>
 
