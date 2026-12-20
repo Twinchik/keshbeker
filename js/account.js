@@ -97,6 +97,7 @@ $("#acctBtn").addEventListener("click",()=>{
     <div class="acct"><label class="avatar big av-edit" id="bigAv" for="avFile" title="Сменить фото"></label><input class="vh" id="avFile" type="file" accept="image/*"><span class="av-acts"><label class="linkbtn" for="avFile">Сменить фото</label><button type="button" class="linkbtn" id="avDel" hidden>Убрать</button></span><strong id="acctName"></strong><span id="acctSub"></span></div>
     <p class="sync off">Карты хранятся только на этом устройстве${qhelp("Локальное хранение","Кошелёк не отправляется на сервер. При удалении данных приложения или смене устройства записи могут потеряться.")}</p>
     <div class="acct-theme">${themeSwitchHTML()}</div>
+    <button type="button" class="linkbtn" data-metrics-open>Настройки статистики</button>
     <button type="button" class="acct-tips" id="replayHelp" aria-label="Показать подсказки для новичков" title="Подсказки для новичков"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg></button>
     <button type="button" class="install-btn wide" data-install hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Установить приложение</button>
     <div class="acts"><div><button type="button" class="btn ghost" id="feedbackBtn">Обратная связь</button></div>
@@ -140,7 +141,7 @@ function openFeedback(){
       if(response.status===429){ if(s.isConnected){status.className="auth-msg err";status.textContent="Слишком много обращений. Попробуй позже.";send.disabled=false;} return; }
       if(!response.ok || (await response.json()).ok!==true) throw new Error("Delivery failed");
       if(!s.isConnected) return;
-      form.reset(); status.className="auth-msg ok"; status.textContent="Спасибо! Сообщение отправлено."; send.textContent="Отправлено";
+      track("feedback_sent"); form.reset(); status.className="auth-msg ok"; status.textContent="Спасибо! Сообщение отправлено."; send.textContent="Отправлено";
     }catch{
       if(!s.isConnected) return;
       status.className="auth-msg err"; status.textContent="Не удалось отправить. Проверь интернет и попробуй снова."; send.disabled=false;

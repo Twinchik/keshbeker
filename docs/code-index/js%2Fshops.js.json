@@ -26,7 +26,7 @@
     {"name":"renderShops","type":"function","file":"js/shops.js","start":153,"end":163,"signature":"renderShops()","description":"","tests":[]},
     {"name":"shopItemHTML","type":"function","file":"js/shops.js","start":164,"end":181,"signature":"shopItemHTML(g)","description":"","tests":[]},
     {"name":"chip","type":"arrow","file":"js/shops.js","start":169,"end":169,"signature":"chip(x, t)","description":"","tests":[]},
-    {"name":"openShop","type":"function","file":"js/shops.js","start":193,"end":294,"signature":"openShop(name = …, isNew, mode = …)","description":"","tests":[]},
+    {"name":"openShop","type":"function","file":"js/shops.js","start":193,"end":293,"signature":"openShop(name = …, isNew, mode = …)","description":"","tests":[]},
     {"name":"drawLook","type":"arrow","file":"js/shops.js","start":225,"end":233,"signature":"drawLook()","description":"","tests":[]},
     {"name":"drawPrev","type":"arrow","file":"js/shops.js","start":234,"end":240,"signature":"drawPrev()","description":"","tests":[]},
     {"name":"drawFav","type":"arrow","file":"js/shops.js","start":248,"end":249,"signature":"drawFav()","description":"","tests":[]},
@@ -38,15 +38,15 @@
     {"name":"onclick","type":"arrow","file":"js/shops.js","start":268,"end":271,"signature":"async onclick(e)","description":"","tests":[]},
     {"name":"onShopFile","type":"arrow","file":"js/shops.js","start":272,"end":275,"signature":"async onShopFile(e)","description":"","tests":[]},
     {"name":"onclick","type":"arrow","file":"js/shops.js","start":277,"end":277,"signature":"onclick()","description":"","tests":[]},
-    {"name":"onsubmit","type":"arrow","file":"js/shops.js","start":278,"end":293,"signature":"async onsubmit(e)","description":"","tests":[]},
+    {"name":"onsubmit","type":"arrow","file":"js/shops.js","start":278,"end":292,"signature":"async onsubmit(e)","description":"","tests":[]},
     {"name":"clean","type":"arrow","file":"js/shops.js","start":283,"end":283,"signature":"clean(a)","description":"","tests":[]},
-    {"name":"openBankOffer","type":"function","file":"js/shops.js","start":296,"end":310,"signature":"openBankOffer(name, cardId)","description":"","tests":[]},
-    {"name":"close","type":"arrow","file":"js/shops.js","start":306,"end":306,"signature":"close()","description":"","tests":[]},
-    {"name":"write","type":"arrow","file":"js/shops.js","start":307,"end":307,"signature":"async write(shops)","description":"","tests":[]},
-    {"name":"onclick","type":"arrow","file":"js/shops.js","start":308,"end":308,"signature":"async onclick()","description":"","tests":[]},
-    {"name":"onsubmit","type":"arrow","file":"js/shops.js","start":309,"end":309,"signature":"async onsubmit(e)","description":"","tests":[]},
-    {"name":"wireShopScan","type":"function","file":"js/shops.js","start":313,"end":345,"signature":"wireShopScan(s, nameEl, fav, syncFav, drawFav, nm)","description":"","tests":[]},
-    {"name":"note","type":"arrow","file":"js/shops.js","start":315,"end":315,"signature":"note(text, bad = …)","description":"","tests":[]},
-    {"name":"input.onchange","type":"arrow","file":"js/shops.js","start":316,"end":344,"signature":"async input.onchange(e)","description":"","tests":[]}
+    {"name":"openBankOffer","type":"function","file":"js/shops.js","start":295,"end":309,"signature":"openBankOffer(name, cardId)","description":"","tests":[]},
+    {"name":"close","type":"arrow","file":"js/shops.js","start":305,"end":305,"signature":"close()","description":"","tests":[]},
+    {"name":"write","type":"arrow","file":"js/shops.js","start":306,"end":306,"signature":"async write(shops)","description":"","tests":[]},
+    {"name":"onclick","type":"arrow","file":"js/shops.js","start":307,"end":307,"signature":"async onclick()","description":"","tests":[]},
+    {"name":"onsubmit","type":"arrow","file":"js/shops.js","start":308,"end":308,"signature":"async onsubmit(e)","description":"","tests":[]},
+    {"name":"wireShopScan","type":"function","file":"js/shops.js","start":312,"end":344,"signature":"wireShopScan(s, nameEl, fav, syncFav, drawFav, nm)","description":"","tests":[]},
+    {"name":"note","type":"arrow","file":"js/shops.js","start":314,"end":314,"signature":"note(text, bad = …)","description":"","tests":[]},
+    {"name":"input.onchange","type":"arrow","file":"js/shops.js","start":315,"end":343,"signature":"async input.onchange(e)","description":"","tests":[]}
   ]
 }
