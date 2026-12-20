@@ -1,10 +1,23 @@
 {
   "file": "js/metrics.js",
-  "purpose": "Локальные заглушки событий: внешняя аналитика отключена.",
+  "purpose": "Согласие на статистику, изоляция счётчика и список разрешённых событий.",
   "imports": [],
   "exports": [],
   "symbols": [
-    {"name":"track","type":"function","file":"js/metrics.js","start":2,"end":2,"signature":"track(goal, params)","description":"","tests":[]},
-    {"name":"trackPage","type":"function","file":"js/metrics.js","start":3,"end":3,"signature":"trackPage(name)","description":"","tests":[]}
+    {"name":"metricsChoice","type":"function","file":"js/metrics.js","start":11,"end":13,"signature":"metricsChoice()","description":"","tests":[]},
+    {"name":"metricsPlatform","type":"function","file":"js/metrics.js","start":14,"end":21,"signature":"metricsPlatform()","description":"","tests":[]},
+    {"name":"metricsSandbox","type":"function","file":"js/metrics.js","start":24,"end":46,"signature":"metricsSandbox()","description":"","tests":[]},
+    {"name":"script.onerror","type":"arrow","file":"js/metrics.js","start":27,"end":27,"signature":"script.onerror()","description":"","tests":[]},
+    {"name":"window.ym","type":"function-expression","file":"js/metrics.js","start":28,"end":28,"signature":"window.ym()","description":"","tests":[]},
+    {"name":"metricsStop","type":"function","file":"js/metrics.js","start":47,"end":52,"signature":"metricsStop()","description":"","tests":[]},
+    {"name":"metricsInit","type":"function","file":"js/metrics.js","start":53,"end":65,"signature":"metricsInit()","description":"","tests":[]},
+    {"name":"track","type":"function","file":"js/metrics.js","start":78,"end":85,"signature":"track(goal)","description":"","tests":[]},
+    {"name":"trackPage","type":"function","file":"js/metrics.js","start":86,"end":88,"signature":"trackPage(name)","description":"","tests":[]},
+    {"name":"metricsSearch","type":"function","file":"js/metrics.js","start":89,"end":98,"signature":"metricsSearch(kind)","description":"","tests":[]},
+    {"name":"metricsRender","type":"function","file":"js/metrics.js","start":99,"end":107,"signature":"metricsRender(edit = …)","description":"","tests":[]},
+    {"name":"metricsSync","type":"function","file":"js/metrics.js","start":108,"end":112,"signature":"metricsSync()","description":"","tests":[]},
+    {"name":"metricsSet","type":"function","file":"js/metrics.js","start":113,"end":120,"signature":"metricsSet(choice)","description":"","tests":[]},
+    {"name":"onclick","type":"arrow","file":"js/metrics.js","start":125,"end":125,"signature":"onclick()","description":"","tests":[]},
+    {"name":"onclick","type":"arrow","file":"js/metrics.js","start":126,"end":126,"signature":"onclick()","description":"","tests":[]}
   ]
 }
