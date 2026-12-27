@@ -159,22 +159,25 @@ test('повторный импорт заменяет категории суп
   await expect(page.locator('#shCats [data-f=n]').first()).toHaveValue('Сметана');
 });
 
-test('повторный импорт банка заменяет только категории целевого месяца', async ({page})=>{
+test('повторный импорт банка учитывает выбранную вкладку даже при другом месяце на фото', async ({page})=>{
   await page.addInitScript(()=>{
     for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
   });
   await page.goto('/');
   await page.locator('#addBtn').click();
   await page.locator('#edBank').fill('Учебный банк');
-  for(const [items,base,month,expected] of [
-    [[{n:'Такси',p:15}],2,10,['Такси','Всё остальное']],
-    [[{n:'Аптеки',p:7}],null,10,['Аптеки']],
-    [[],null,10,['Аптеки']],
-    [[{n:'Кино',p:10}],null,11,['Кино']],
+  for(const [items,base,month,expected,target] of [
+    [[{n:'Такси',p:15}],2,10,['Такси','Всё остальное'],'cur'],
+    [[{n:'Аптеки',p:7}],null,11,['Аптеки'],'cur'],
+    [[],null,11,['Аптеки'],'cur'],
+    [[{n:'Кино',p:10}],null,10,['Кино'],'next'],
   ]){
+    const selectedTab=page.locator('#edSeg [data-tab='+target+']');
+    await selectedTab.click();
     await page.evaluate(({items,base,month})=>{window.scanCashback=async()=>({items,base,month,bank:''});},{items,base,month});
     await page.locator('#edScanIn').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from('synthetic')});
     await expect(page.locator('#edScanNote')).toContainText(items.length?'Нашёл':'Не нашёл');
+    await expect(selectedTab).toHaveAttribute('aria-selected','true');
     await expect(page.locator('#edRows [data-f=n]')).toHaveCount(expected.length);
     for(let i=0;i<expected.length;i++) await expect(page.locator('#edRows [data-f=n]').nth(i)).toHaveValue(expected[i]);
   }
@@ -183,6 +186,29 @@ test('повторный импорт банка заменяет только �
   await expect(page.locator('#edRows [data-f=n]')).toHaveValue('Аптеки');
   await page.locator('#edSeg [data-tab=next]').click();
   await expect(page.locator('#edRows [data-f=n]')).toHaveValue('Кино');
+  await page.locator('#edForm [type=submit]').click();
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('cashbacker-local-cards-v1')).find(c=>c.bank==='Учебный банк'));
+  expect(saved.items).toMatchObject([{n:'Аптеки',p:7}]);
+  expect(saved.next.items).toMatchObject([{n:'Кино',p:10}]);
+});
+
+test('импорт банка сохраняет выбор месяца при переключении во время распознавания',async({page})=>{
+  await page.addInitScript(()=>{
+    for(const key of ['welcomed','guided','toured','guide-auto']) localStorage.setItem('cashbacker-'+key,'1');
+  });
+  await page.goto('/');
+  await page.locator('#addBtn').click();
+  await page.evaluate(()=>{
+    window.scanCashback=()=>new Promise(resolve=>{window.finishScan=()=>resolve({items:[{n:'Кино',p:5}],month:null});});
+  });
+  await page.locator('#edScanIn').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from('synthetic')});
+  await page.locator('#edSeg [data-tab=next]').click();
+  await page.locator('#edN0').fill('Такси');
+  await page.evaluate(()=>window.finishScan());
+  await expect(page.locator('#edScanNote')).toContainText('Сейчас');
+  await expect(page.locator('#edN0')).toHaveValue('Такси');
+  await page.locator('#edSeg [data-tab=cur]').click();
+  await expect(page.locator('#edN0')).toHaveValue('Кино');
 });
 
 test('кошелёк открывает и задвигает карту за 800 мс, сохраняя слой и порядок', async ({page})=>{
