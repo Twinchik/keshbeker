@@ -151,7 +151,7 @@ npm run code:index:check
 
 [![CI](https://github.com/Twinchik/keshbeker/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Twinchik/keshbeker/actions/workflows/ci.yml)
 
-- PR в `develop` или `main` запускает CI. После успешного CI в `develop` изменения приложения собираются в **keshbeker-android-preview**. APK доступен в **Artifacts**.
+- PR в `develop` или `main` запускает CI. После успешного CI на push в `develop` собирается **keshbeker-android-preview**. APK доступен в **Artifacts**.
 - Production workflow рассчитан на `main`. После проверок он собирает подписанные APK и AAB, ZIP для iOS Simulator и веб-пакет. Публичные сборки будут доступны в [GitHub Releases](https://github.com/Twinchik/keshbeker/releases) после настройки Pages и Android-подписи.
 - iOS Simulator также можно собрать вручную. Workflow Supabase keep-alive выполняется отдельно.
 

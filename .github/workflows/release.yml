@@ -52,11 +52,62 @@ jobs:
 
   android:
     needs: [checks, plan]
-    if: needs.plan.outputs.version != ''
-    uses: ./.github/workflows/android-build.yml
-    with:
-      version: ${{ needs.plan.outputs.version }}
-      build_number: ${{ needs.plan.outputs.build_number }}
+    if: github.ref == 'refs/heads/main' && needs.plan.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment: android-release
+    steps:
+      - name: Check release signing configuration
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for variable in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!variable}" ]]; then
+              echo "::error::Missing $variable in the android-release environment"
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-android-build
+      - name: Build signed APK and AAB
+        env:
+          KESHBEKER_VERSION: ${{ needs.plan.outputs.version }}
+          KESHBEKER_BUILD_NUMBER: ${{ needs.plan.outputs.build_number }}
+          KESHBEKER_ANDROID_RELEASE: '1'
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          umask 077
+          export KESHBEKER_RELEASE_KEYSTORE
+          KESHBEKER_RELEASE_KEYSTORE=$(mktemp "$RUNNER_TEMP/keshbeker-release.XXXXXX")
+          trap 'rm -f "$KESHBEKER_RELEASE_KEYSTORE"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KESHBEKER_RELEASE_KEYSTORE"
+          unset ANDROID_KEYSTORE_BASE64
+          npm run mobile:build:android
+      - uses: actions/upload-artifact@v6
+        with:
+          name: release-android
+          path: |
+            mobile/artifacts/Keshbecker-v*.apk
+            mobile/artifacts/Keshbecker-v*.aab
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: android-diagnostics
+          path: mobile/artifacts/*.log
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
 
   ios:
     needs: [checks, plan]

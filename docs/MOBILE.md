@@ -14,14 +14,14 @@
 
 На macOS можно указать `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` для iOS. Если Android Studio уже содержит JDK 21, используй её JBR как `JAVA_HOME`. Укажи Android SDK в `ANDROID_HOME` или через `mobile/android/local.properties`.
 
-Общий workflow Android для preview и релизов настраивает JDK 21, затем устанавливает Command-line Tools и принимает лицензии через `android-actions/setup-android`. Перед настройкой Gradle шаг **Verify Android SDK** выводит путь к `sdkmanager`, его версию и проверяет SDK 36, Build Tools 36.0.0 и совпадение `ANDROID_HOME` с `ANDROID_SDK_ROOT`.
+Общее действие Android для preview и релизов настраивает JDK 21, затем устанавливает Command-line Tools и принимает лицензии через `android-actions/setup-android`. Перед настройкой Gradle шаг **Verify Android SDK** выводит путь к `sdkmanager`, его версию и проверяет SDK 36, Build Tools 36.0.0 и совпадение `ANDROID_HOME` с `ANDROID_SDK_ROOT`.
 
 ### Установка и обновления
 
 - **iOS Simulator.** Распакуй ZIP через `ditto -x -k mobile/artifacts/keshbeker-simulator.zip /tmp/keshbeker-sim`, затем выполни `xcrun simctl install booted /tmp/keshbeker-sim/App.app` и `xcrun simctl launch booted dev.keshbeker.preview`. Сборка использует подпись Xcode для симулятора.
 - **Физический iPhone.** Выполни `npm run mobile:sync:ios` и `npm run mobile:ios`. В Xcode выбери подключённый iPhone и **Signing & Capabilities → Personal Team**, включи автоматическое управление подписью и запусти проект. Если идентификатор недоступен команде, используй уникальный идентификатор для своей локальной копии. Подпись TestFlight согласуется отдельно.
 - **Android.** Выполни `adb install -r mobile/artifacts/keshbeker-preview.apk` и `adb shell am start -n dev.keshbeker.preview/.MainActivity`. Для обновления требуется та же подпись. Переход со сборки с другим сертификатом потребует управления её данными перед переустановкой.
-- **CI Android.** После публикации ветки запусти **Android preview or release build** вручную для preview. Для стабильной preview-подписи настрой `ANDROID_PREVIEW_KEYSTORE_BASE64`, `ANDROID_PREVIEW_STORE_PASSWORD`, `ANDROID_PREVIEW_KEY_ALIAS` и `ANDROID_PREVIEW_KEY_PASSWORD`. При отсутствии ключа используется отладочная подпись текущего runner. Вариант `KESHBEKER_BUILD_AAB=1` формирует неподписанный AAB для будущей релизной цепочки.
+- **CI Android.** После публикации ветки запусти **Android preview** вручную. Для стабильной preview-подписи настрой `ANDROID_PREVIEW_KEYSTORE_BASE64`, `ANDROID_PREVIEW_STORE_PASSWORD`, `ANDROID_PREVIEW_KEY_ALIAS` и `ANDROID_PREVIEW_KEY_PASSWORD`. При отсутствии ключа используется отладочная подпись текущего runner. Вариант `KESHBEKER_BUILD_AAB=1` формирует неподписанный AAB для будущей релизной цепочки.
 
 ### Данные, доступы и ресурсы
 

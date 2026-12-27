@@ -92,11 +92,12 @@ function openEditor(card, startTab="cur", mode="cashback"){
     drawPhoto(); };
   $("#edCam").onchange=onFile; $("#edGal").onchange=onFile;
   $("#edPhDel").onclick=()=>{ editing.photo=null; editing.custom=null; drawPhoto(); };
-  // кешбек со скриншота: категории, проценты, месяц и банк — сами (распознавание в scan.js)
+  // кешбек со скриншота: категории, проценты и банк — сами (распознавание в scan.js)
   const scanBtn=$("#edScan"), scanNote=$("#edScanNote"), scanLab=scanBtn.querySelector(".scan-t"), scanLab0=scanLab.textContent;
   const note=(t,bad)=>{ scanNote.hidden=!t; scanNote.textContent=t||""; scanNote.classList.toggle("bad",!!bad); };
   $("#edScanIn").onchange=async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f||scanBtn.classList.contains("busy")) return;
-    const me=editing; track("scan_start"); scanBtn.classList.add("busy"); note("");
+    // Месяц задаёт выбранная при загрузке вкладка, даже если во время OCR открыли другую.
+    const me=editing, targetTab=tab0; track("scan_start"); scanBtn.classList.add("busy"); note("");
     const pr=(t,p)=>{ scanLab.textContent=t; scanBtn.style.setProperty("--pr",Math.round(p*100)+"%"); };
     let res=null;
     try{ res=await scanCashback(f,(st,p)=> st==="read" ? pr(`Читаю скриншот… ${Math.round(p*100)}%`, .3+p*.7) : pr("Готовлю распознавание…", p*.3)); }catch(err){ console.warn(err); }
@@ -107,21 +108,17 @@ function openEditor(card, startTab="cur", mode="cashback"){
     if(mode==="new" && !$("#edBank").value.trim() && res.bank){ editing.scanning=true;
       const b=$("#edPicks")?.querySelector(`[data-bank="${res.bank}"]`); if(b) b.click(); else { $("#edBank").value=res.bank; $("#edBank").dispatchEvent(new Event("input",{bubbles:true})); }
       editing.scanning=false; }
-    // месяц со скриншота: «в декабре», а сейчас ноябрь — кладём в «Следующий»
-    const mi=m=>+m.split("-")[1]-1, t = res.month===mi(nm) && res.month!==mi(nowMonth()) ? "next" : res.month===mi(nowMonth()) ? "cur" : tab;
-    syncRows();
-    if(t!==tab){ tab0=t; $("#edSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t)); applyTab(t,true); }
     // Успешный импорт заменяет весь черновик целевого месяца, включая старую базовую ставку.
     // Если базовой ставки на новом скриншоте нет, не переносим её из предыдущего.
     const own=[], base=[];
     // Второй месяц, другие карты, оформление и сохранённая запись до подтверждения не меняются.
     for(const it of res.items){ const ex=own.find(r=>norm(r.n)===norm(it.n)); if(ex) ex.p=it.p; else own.push({n:it.n,p:it.p}); }
     if(res.base!=null){ base.push({n:"Всё остальное",p:res.base}); }
-    if(t==="next"){ editing.next.items=[...own,...base]; editing.next.draft=false; } else editing.items=[...own,...base];
-    drawRows();
-    if(!matchMedia("(prefers-reduced-motion: reduce)").matches) $("#edRows").querySelectorAll(".erow").forEach((r,i)=>r.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:260,delay:i*45,easing:"cubic-bezier(.2,.9,.3,1)",fill:"backwards"}));
+    if(targetTab==="next"){ editing.next.items=[...own,...base]; editing.next.draft=false; } else editing.items=[...own,...base];
+    if(tab===targetTab) applyTab(targetTab,true);
+    if(tab===targetTab && !matchMedia("(prefers-reduced-motion: reduce)").matches) $("#edRows").querySelectorAll(".erow").forEach((r,i)=>r.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:260,delay:i*45,easing:"cubic-bezier(.2,.9,.3,1)",fill:"backwards"}));
     const n=res.items.length, w=n%10===1&&n%100!==11?"категорию":[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?"категории":"категорий";
-    note(`Нашёл ${n} ${w} — прежние категории заменены, проверь проценты.`+(t==="next"?` Это кешбек на ${monthOnly(nm)}, добавил в «Следующий».`:""));
+    note(`Нашёл ${n} ${w}. Обновил вкладку «${targetTab==="next"?"Следующий":"Сейчас"}». Проверь проценты.`);
     track("scan_ok",{n}); document.dispatchEvent(new Event("ed-change"));
   };
   $("#edAdd").onclick=()=>{ syncRows(); curRows().push({n:"",p:5}); if(tab==="next") editing.next.draft=false; drawRows(); const ins=$("#edRows").querySelectorAll("input[data-f=n]"); ins[ins.length-1]?.focus(); };

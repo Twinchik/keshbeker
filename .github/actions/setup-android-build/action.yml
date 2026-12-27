@@ -1,0 +1,34 @@
+name: Set up Android build tools
+description: Prepare Node.js, Java 21, Android SDK 36, Gradle and project dependencies.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: '22'
+        cache: npm
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: '21'
+    - name: Set up Android SDK
+      uses: android-actions/setup-android@v4
+      with:
+        accept-android-sdk-licenses: 'true'
+        log-accepted-android-sdk-licenses: 'false'
+        packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+    - name: Verify Android SDK
+      shell: bash
+      run: |
+        printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "${ANDROID_HOME:-}" "${ANDROID_SDK_ROOT:-}"
+        if [[ -z "${ANDROID_HOME:-}" || "$ANDROID_HOME" != "${ANDROID_SDK_ROOT:-}" ]]; then
+          echo '::error::Android SDK environment variables must point to the same SDK directory.'
+          exit 1
+        fi
+        command -v sdkmanager
+        sdkmanager --version
+        test -f "$ANDROID_HOME/platforms/android-36/android.jar"
+        test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+    - uses: gradle/actions/setup-gradle@v5
+    - run: npm ci
+      shell: bash
